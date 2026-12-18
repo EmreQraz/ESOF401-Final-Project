@@ -1,0 +1,11 @@
+# Store all text files with LF line endings, even on Windows.
+# Config files and scripts are executed inside Linux containers and
+# GitHub-hosted Ubuntu runners, where CRLF line endings can break them.
+* text=auto eol=lf
+
+# Binary files: never touch their line endings
+*.png  binary
+*.jpg  binary
+*.jpeg binary
+*.pdf  binary
+*.docx binary

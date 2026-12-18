@@ -1,0 +1,97 @@
+# Assignment Compliance Checklist
+
+Source of truth: the ESOF401 final assignment brief (*From Code to Production: Package, Deploy and Observe a Small Application*).
+An item is marked ✅ **only after it has been verified**, with a note on how it was verified.
+
+Legend: ⬜ not started · 🟡 in progress · ✅ verified
+
+## Chosen tools
+
+| Phase | Tool | Role |
+|---|---|---|
+| Packaging | Docker Engine + Docker Compose | Required tool 1 |
+| Deployment (CI/CD) | GitHub Actions | Required tool 2 |
+| Monitoring | Prometheus + Grafana (count as one tool) | Required tool 3 |
+| Logging | Grafana Loki + Grafana Alloy | Optional bonus tool (after tools 1–3 are verified) |
+
+## 1. Application (10 pts)
+
+| # | Requirement | Evidence / file | Status |
+|---|---|---|---|
+| 1.1 | Web API with 2–4 endpoints (task CRUD: `POST /tasks`, `GET /tasks`, `PUT /tasks/{id}`, `DELETE /tasks/{id}`) | `app/routes.py`, tests | ⬜ |
+| 1.2 | Health endpoint `/health` | `app/routes.py`, tests | ⬜ |
+| 1.3 | Structured JSON logs at INFO, WARNING and ERROR level | `app/logging_config.py`, tests | ⬜ |
+| 1.4 | Controlled ERROR path: `MAX_TASKS` limit returns 503 and logs ERROR | `app/storage.py`, tests | ⬜ |
+| 1.5 | At least one automated test, runnable in the pipeline | `tests/` | ⬜ |
+| 1.6 | Public GitHub repository `ESOF401-Final-Project` | GitHub | ⬜ |
+| 1.7 | Clear `README.md` explaining how to run everything | `README.md` | ⬜ |
+
+## 2. Packaging – Docker (15 pts)
+
+| # | Requirement | Evidence / file | Status |
+|---|---|---|---|
+| 2.1 | `Dockerfile` for the application | `Dockerfile` | ⬜ |
+| 2.2 | `docker-compose.yml` starts the application **and** the other tools together | `docker-compose.yml` | ⬜ |
+| 2.3 | Docker images pinned to specific versions | `Dockerfile`, `docker-compose.yml` | ⬜ |
+
+## 3. Deployment – GitHub Actions (15 pts)
+
+| # | Requirement | Evidence / file | Status |
+|---|---|---|---|
+| 3.1 | Workflow with stages build → test → package (image build) | `.github/workflows/ci.yml` | ⬜ |
+| 3.2 | (Plus) Push image to GitHub Container Registry | `.github/workflows/ci.yml`, GHCR | ⬜ |
+| 3.3 | At least one successful pipeline run | Actions run screenshot | ⬜ |
+
+## 4. Monitoring – Prometheus + Grafana (15 pts)
+
+| # | Requirement | Evidence / file | Status |
+|---|---|---|---|
+| 4.1 | `/metrics` endpoint exposed by the application | `app/metrics.py` | ⬜ |
+| 4.2 | `prometheus.yml` scrapes the application | `monitoring/prometheus/prometheus.yml`, Targets page = UP | ⬜ |
+| 4.3 | Grafana dashboard with at least 2 panels | `monitoring/grafana/dashboards/` | ⬜ |
+| 4.4 | (Plus) Alert rule | `monitoring/prometheus/alert_rules.yml` | ⬜ |
+| 4.5 | Name "Yunus Emre Kiraz" visible in the dashboard | Dashboard title | ⬜ |
+
+## 5. Logging – Loki + Alloy (bonus, up to 5 pts)
+
+| # | Requirement | Evidence / file | Status |
+|---|---|---|---|
+| 5.1 | Application logs shipped to Loki | `monitoring/loki/`, `monitoring/alloy/` | ⬜ |
+| 5.2 | A log search shown in Grafana | Screenshot | ⬜ |
+| 5.3 | A filter by log level shown in Grafana | Screenshot | ⬜ |
+
+## 6. End-to-end demonstration (15 pts)
+
+| # | Requirement | Evidence / file | Status |
+|---|---|---|---|
+| 6.1 | Traffic generator (normal requests and some errors) | `scripts/generate_traffic.py` | ⬜ |
+| 6.2 | Metrics appear on the dashboard after traffic | Screenshot | ⬜ |
+| 6.3 | Error logs visible (Loki if bonus is done) | Screenshot | ⬜ |
+
+## 7. Documentation (15 + 5 pts)
+
+| # | Requirement | Evidence / file | Status |
+|---|---|---|---|
+| 7.1 | One architecture diagram (app, tools, code/metrics/logs flow) | `docs/ARCHITECTURE.md`, report | ⬜ |
+| 7.2 | Explanation of key configuration lines for each tool | Report | ⬜ |
+| 7.3 | "Why these tools": 2–3 sentences per phase vs. an alternative | Report | ⬜ |
+| 7.4 | Problems and lessons learned | `docs/LESSONS_LEARNED.md`, report | ⬜ |
+| 7.5 | Statement of AI assistance used | Report | ⬜ |
+
+## 8. Submission and reproducibility (10 pts)
+
+| # | Requirement | Evidence / file | Status |
+|---|---|---|---|
+| 8.1 | No passwords, tokens or keys committed | `.gitignore`, `.env.example`, repository review | ⬜ |
+| 8.2 | Assignment PDF and Word report excluded from the repository | `.gitignore`, `.dockerignore` | ✅ |
+| 8.3 | System starts from a clean clone by following the README | Clean-clone test | ⬜ |
+| 8.4 | Word report, 10–15 pages, named `Name_Surname_StudentID_ESOF401_Final.docx`, name and ID on cover | Report (not in repository) | ⬜ |
+| 8.5 | Repository is public | GitHub | ⬜ |
+| 8.6 | Real screenshots of pipeline, dashboard and logs | Report | ⬜ |
+
+## Verification log
+
+| Date | Item | How it was verified |
+|---|---|---|
+| 2026-12-18 | 8.2 | `git check-ignore` confirms `ESOF401_Final_Assignment_Deploy_and_Observe.pdf`, `ozetle.pdf` and `*.docx` are ignored; a throwaway Docker build showed that neither PDF is in the build context. |
+| 2026-12-18 | Environment | Fresh virtual environment installed from `requirements-dev.txt`; `pip check` reported no broken requirements. |

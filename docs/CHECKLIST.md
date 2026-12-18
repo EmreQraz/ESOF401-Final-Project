@@ -22,7 +22,7 @@ Legend: ⬜ not started · 🟡 in progress · ✅ verified
 | 1.2 | Health endpoint `/health` | `app/routes.py`, `tests/test_health.py` | ✅ |
 | 1.3 | Structured JSON logs at INFO, WARNING and ERROR level | `app/logging_config.py`, `tests/test_logging.py` | ✅ |
 | 1.4 | Controlled ERROR path: `MAX_TASKS` limit returns 503 and logs ERROR | `app/storage.py`, `tests/test_tasks.py`, `tests/test_concurrency.py` | ✅ |
-| 1.5 | At least one automated test, runnable in the pipeline | `tests/` (61 tests pass locally; pipeline run pending, Stage 6) | 🟡 |
+| 1.5 | At least one automated test, runnable in the pipeline | `tests/` (62 tests), Test job of `.github/workflows/ci.yml` | ✅ |
 | 1.6 | Public GitHub repository `ESOF401-Final-Project` | https://github.com/EmreQraz/ESOF401-Final-Project | ✅ |
 | 1.7 | Clear `README.md` explaining how to run everything | `README.md` | ⬜ |
 
@@ -38,9 +38,9 @@ Legend: ⬜ not started · 🟡 in progress · ✅ verified
 
 | # | Requirement | Evidence / file | Status |
 |---|---|---|---|
-| 3.1 | Workflow with stages build → test → package (image build) | `.github/workflows/ci.yml` | ⬜ |
-| 3.2 | (Plus) Push image to GitHub Container Registry | `.github/workflows/ci.yml`, GHCR | ⬜ |
-| 3.3 | At least one successful pipeline run | Actions run screenshot | ⬜ |
+| 3.1 | Workflow with stages build → test → package (image build) | `.github/workflows/ci.yml` (jobs Build → Test → Package) | ✅ |
+| 3.2 | (Plus) Push image to GitHub Container Registry | `ghcr.io/emreqraz/esof401-final-project` (`latest`, `sha-<commit>`) | ✅ |
+| 3.3 | At least one successful pipeline run | Run 50379945402 succeeded; screenshot for the report still to be taken | 🟡 |
 
 ## 4. Monitoring – Prometheus + Grafana (15 pts)
 
@@ -101,3 +101,4 @@ Legend: ⬜ not started · 🟡 in progress · ✅ verified
 | 2026-12-18 | 2.1 | Image `esof401-task-api` built from `python:3.13.18-slim-trixie` (Python 3.13.18, Debian 13), 202 MB (base 178 MB + ~20 MB dependencies). Container reached `healthy` in 3 s; the same 18 HTTP checks as Stage 2 gave the expected 200/201/204/404/422/503 codes; all `docker logs` lines are valid JSON; process runs as `uid=10001(app)` and cannot write to `/app`; `docker stop` took 0.7 s with exit code 0 and logged "Application stopped"; after `docker start` the task list was empty; `LOG_LEVEL=WARNING` hides all INFO lines; `MAX_TASKS=0` stops the container with exit code 1. The image contains only `app/*.py` and `requirements.txt` in `/app`, no PDF/DOCX/.env files, no pytest/httpx2, and no 8+ digit numbers. Unit tests: 62 passed (2 runs). |
 | 2026-12-18 | 1.6, 8.5 | First push `git push -u origin main` (no force): remote `main` = local `main` (then `d3946ce`). Anonymous request to the repository page returned HTTP 200; the assignment PDF URL on `main` returned HTTP 404. |
 | 2026-12-18 | Repository history | Automatically added `Co-Authored-By` trailers removed from the first three commit messages (before any CI run or package existed). Old → new: `45732ab` → `30a0e9d`, `419b4f2` → `9ea1f23`, `d3946ce` → `85be6ec`. Trees, author/committer names, e-mails and dates verified identical; 62 tests passed; pushed with `--force-with-lease` pinned to `d3946ce`; remote `main` = local `main` = `85be6ec`. |
+| 2026-12-18 | 1.5, 3.1, 3.2 | Pipeline run 50379945402 (push of `b451cce`, runner `ubuntu-24.04`): Build 15 s, Test 12 s, Package 31 s, every step `success`. The Test job runs `pytest -v`, which fails when tests fail or none are collected. The Package job built the image, passed the smoke test (healthy, `/health` 200, non-root) and pushed `ghcr.io/emreqraz/esof401-final-project:latest` and `:sha-b451cce`. Both tags pulled without credentials (package is public), point to the same image, carry the `org.opencontainers.image.source`/`revision` labels, and the container became healthy locally (HTTP 200/201, uid 10001). |

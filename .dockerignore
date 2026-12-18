@@ -1,15 +1,18 @@
 # Files that must never be sent to the Docker build context.
 # Keeping the context small makes builds faster and prevents
 # private or unnecessary files from ending up inside the image.
+#
+# Unlike .gitignore, a pattern here matches only at the top level of the
+# project. The "**/" prefix makes a pattern match in every sub-folder too.
 
-# Course material and private documents
-ESOF401_Final_Assignment_Deploy_and_Observe.pdf
-ozetle.pdf
-*.docx
+# Course material and private documents (anywhere in the project)
+**/ESOF401_Final_Assignment_Deploy_and_Observe.pdf
+**/ozetle.pdf
+**/*.docx
 
-# Secrets and local environment
-.env
-.env.*
+# Secrets and local environment (anywhere in the project)
+**/.env
+**/.env.*
 
 # Version control, CI and editor files
 .git/
@@ -20,9 +23,9 @@ ozetle.pdf
 .idea/
 .claude/
 
-# Python caches and virtual environments
-__pycache__/
-*.py[cod]
+# Python caches and virtual environments (anywhere in the project)
+**/__pycache__/
+**/*.py[cod]
 .venv/
 venv/
 .pytest_cache/
@@ -32,3 +35,5 @@ docs/
 monitoring/
 scripts/
 tests/
+pytest.ini
+requirements-dev.txt

@@ -56,12 +56,15 @@ def configure_logging(level: str) -> None:
         root_logger.addHandler(_json_handler)
     root_logger.setLevel(level)
 
-    # Uvicorn installs its own plain-text handlers. Removing them and letting
-    # the records propagate to the root logger makes uvicorn's messages JSON too.
+    # Uvicorn installs its own plain-text handlers and its own log level.
+    # Removing the handlers and letting the records propagate to the root
+    # logger makes uvicorn's messages JSON too; resetting the level to NOTSET
+    # makes uvicorn follow LOG_LEVEL like the rest of the application.
     for name in ("uvicorn", "uvicorn.error"):
         uvicorn_logger = logging.getLogger(name)
         uvicorn_logger.handlers.clear()
         uvicorn_logger.propagate = True
+        uvicorn_logger.setLevel(logging.NOTSET)
 
     # Uvicorn's plain-text access log is replaced by our own JSON request log
     # (see app/main.py), so it is switched off to avoid duplicate lines.

@@ -158,6 +158,20 @@ def test_configure_logging_installs_a_single_json_handler():
     assert len(json_handlers) == 1
 
 
+def test_log_level_also_applies_to_uvicorn_loggers():
+    root_logger = logging.getLogger()
+    original_level = root_logger.level
+    # Simulate what uvicorn does at startup: give its logger its own level.
+    logging.getLogger("uvicorn.error").setLevel(logging.INFO)
+    try:
+        configure_logging("WARNING")
+
+        for name in ("app.main", "uvicorn", "uvicorn.error"):
+            assert logging.getLogger(name).getEffectiveLevel() == logging.WARNING, name
+    finally:
+        root_logger.setLevel(original_level)  # keep other tests independent
+
+
 # --------------------------------------------------------------------------
 # No sensitive user data in logs
 # --------------------------------------------------------------------------

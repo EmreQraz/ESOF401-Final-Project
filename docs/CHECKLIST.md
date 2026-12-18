@@ -30,9 +30,9 @@ Legend: ⬜ not started · 🟡 in progress · ✅ verified
 
 | # | Requirement | Evidence / file | Status |
 |---|---|---|---|
-| 2.1 | `Dockerfile` for the application | `Dockerfile` | ⬜ |
+| 2.1 | `Dockerfile` for the application (pinned slim base, runtime dependencies only, non-root user, HEALTHCHECK, exec-form CMD, single worker) | `Dockerfile`, `.dockerignore` | ✅ |
 | 2.2 | `docker-compose.yml` starts the application **and** the other tools together | `docker-compose.yml` | ⬜ |
-| 2.3 | Docker images pinned to specific versions | `Dockerfile`, `docker-compose.yml` | ⬜ |
+| 2.3 | Docker images pinned to specific versions | `Dockerfile` ✅ (`python:3.13.18-slim-trixie`), `docker-compose.yml` pending | 🟡 |
 
 ## 3. Deployment – GitHub Actions (15 pts)
 
@@ -98,3 +98,4 @@ Legend: ⬜ not started · 🟡 in progress · ✅ verified
 | 2026-12-18 | 1.1, 1.2, 1.4 | Manual check against a running uvicorn server (`MAX_TASKS=3`) with curl: 201/200/204 for valid CRUD calls, 404 for missing ids, 422 for invalid bodies and ids, 503 when the limit is reached; `/health` returns 200. Automated tests pending (Stage 3). |
 | 2026-12-18 | 1.3 | 36 log lines from that run parsed as valid JSON; INFO, WARNING (404, 422) and ERROR (limit reached) all present. Automated tests pending (Stage 3). |
 | 2026-12-18 | 1.1–1.4, 1.5 | `pytest`: 61 tests pass (5 files: CRUD, 404, 422, 503, re-create after delete, 500 via monkeypatch, log levels, JSON format, no user input in logs, invalid environment variables, concurrency). Full suite run 3 times, once in reverse order and each file alone: all passed. Mutation checks on a throwaway copy (lock removed, user input logged, limit check removed) made the relevant tests fail, so the tests do detect these bugs. |
+| 2026-12-18 | 2.1 | Image `esof401-task-api` built from `python:3.13.18-slim-trixie` (Python 3.13.18, Debian 13), 202 MB (base 178 MB + ~20 MB dependencies). Container reached `healthy` in 3 s; the same 18 HTTP checks as Stage 2 gave the expected 200/201/204/404/422/503 codes; all `docker logs` lines are valid JSON; process runs as `uid=10001(app)` and cannot write to `/app`; `docker stop` took 0.7 s with exit code 0 and logged "Application stopped"; after `docker start` the task list was empty; `LOG_LEVEL=WARNING` hides all INFO lines; `MAX_TASKS=0` stops the container with exit code 1. The image contains only `app/*.py` and `requirements.txt` in `/app`, no PDF/DOCX/.env files, no pytest/httpx2, and no 8+ digit numbers. Unit tests: 62 passed (2 runs). |

@@ -22,9 +22,9 @@ Legend: ⬜ not started · 🟡 in progress · ✅ verified
 | 1.2 | Health endpoint `/health` | `app/routes.py`, `tests/test_health.py` | ✅ |
 | 1.3 | Structured JSON logs at INFO, WARNING and ERROR level | `app/logging_config.py`, `tests/test_logging.py` | ✅ |
 | 1.4 | Controlled ERROR path: `MAX_TASKS` limit returns 503 and logs ERROR | `app/storage.py`, `tests/test_tasks.py`, `tests/test_concurrency.py` | ✅ |
-| 1.5 | At least one automated test, runnable in the pipeline | `tests/` (62 tests), Test job of `.github/workflows/ci.yml` | ✅ |
+| 1.5 | At least one automated test, runnable in the pipeline | `tests/` (91 tests), Test job of `.github/workflows/ci.yml` | ✅ |
 | 1.6 | Public GitHub repository `ESOF401-Final-Project` | https://github.com/EmreQraz/ESOF401-Final-Project | ✅ |
-| 1.7 | Clear `README.md` explaining how to run everything | `README.md` (application, Docker, Compose stack, monitoring, traffic generator, tests, CI/CD); clean-clone run still to be done | 🟡 |
+| 1.7 | Clear `README.md` explaining how to run everything | `README.md` (application, Docker, Compose stack, monitoring, logs, traffic generator, tests, CI/CD); every run path followed from a clean clone | ✅ |
 
 ## 2. Packaging – Docker (15 pts)
 
@@ -40,7 +40,7 @@ Legend: ⬜ not started · 🟡 in progress · ✅ verified
 |---|---|---|---|
 | 3.1 | Workflow with stages build → test → package (image build) | `.github/workflows/ci.yml` (jobs Build → Test → Package) | ✅ |
 | 3.2 | (Plus) Push image to GitHub Container Registry | `ghcr.io/emreqraz/esof401-final-project` (`latest`, `sha-<commit>`) | ✅ |
-| 3.3 | At least one successful pipeline run | Runs 50379945402, 50383655560 and 50387085840 succeeded; screenshot for the report still to be taken | 🟡 |
+| 3.3 | At least one successful pipeline run | Runs 50379945402, 50383655560, 50387085840, 50395661267 and 50399314358 succeeded; screenshots of run 50399314358 taken | ✅ |
 
 ## 4. Monitoring – Prometheus + Grafana (15 pts)
 
@@ -72,7 +72,7 @@ Legend: ⬜ not started · 🟡 in progress · ✅ verified
 
 | # | Requirement | Evidence / file | Status |
 |---|---|---|---|
-| 7.1 | One architecture diagram (app, tools, code/metrics/logs flow) | `docs/ARCHITECTURE.md`, report | ⬜ |
+| 7.1 | One architecture diagram (app, tools, code/metrics/logs flow) | `docs/ARCHITECTURE.md` (Mermaid diagram, flows, ports, configuration files); rendering on GitHub still to be checked; report pending | 🟡 |
 | 7.2 | Explanation of key configuration lines for each tool | Report | ⬜ |
 | 7.3 | "Why these tools": 2–3 sentences per phase vs. an alternative | Report | ⬜ |
 | 7.4 | Problems and lessons learned | `docs/LESSONS_LEARNED.md`, report | 🟡 |
@@ -82,12 +82,32 @@ Legend: ⬜ not started · 🟡 in progress · ✅ verified
 
 | # | Requirement | Evidence / file | Status |
 |---|---|---|---|
-| 8.1 | No passwords, tokens or keys committed | `.gitignore`, `.env.example`, repository review | ⬜ |
+| 8.1 | No passwords, tokens or keys committed | Scan of every file version and commit message in the whole Git history | ✅ |
 | 8.2 | Assignment PDF and Word report excluded from the repository | `.gitignore`, `.dockerignore` | ✅ |
-| 8.3 | System starts from a clean clone by following the README | Clean-clone test | ⬜ |
+| 8.3 | System starts from a clean clone by following the README | Clean clone from GitHub, isolated Compose project | ✅ |
 | 8.4 | Word report, 10–15 pages, named `Name_Surname_StudentID_ESOF401_Final.docx`, name and ID on cover | Report (not in repository) | ⬜ |
 | 8.5 | Repository is public | GitHub (anonymous HTTP 200) | ✅ |
-| 8.6 | Real screenshots of pipeline, dashboard and logs | Taken: Grafana dashboard, Prometheus targets, alerts, Swagger UI, Loki logs (ERROR filter, text search, all levels); pending: pipeline | 🟡 |
+| 8.6 | Real screenshots of pipeline, dashboard and logs | All taken (see *Screenshots for the report*); still to be placed in the report | ✅ |
+
+## Screenshots for the report
+
+All screenshots were taken by the project owner from the running system; none
+are stored in the repository. Every one of them still has to be placed in the
+Word report.
+
+| # | Screenshot | Supports | Taken | In report |
+|---|---|---|---|---|
+| S1 | Grafana dashboard "Task Management API — Yunus Emre Kiraz" with the 4 panels showing data | 4.3, 4.5, 6.2 | ✅ | ⬜ |
+| S2 | Prometheus *Targets* page, `app:8000` UP | 4.2 | ✅ | ⬜ |
+| S3 | Prometheus *Alerts* page, alert firing | 4.4 | ✅ | ⬜ |
+| S4 | Swagger UI (`/docs`) of the API | 1.1, 1.2 | ✅ | ⬜ |
+| S5 | Grafana Explore (Loki): filter by level `ERROR` | 5.3, 6.3 | ✅ | ⬜ |
+| S6 | Grafana Explore (Loki): text search | 5.2 | ✅ | ⬜ |
+| S7 | Grafana Explore (Loki): all three log levels together | 5.1, 5.3 | ✅ | ⬜ |
+| S8 | GitHub Actions run 50399314358: CI/CD pipeline overview (Build → Test → Package) | 3.1, 3.3, 6.x | ✅ | ⬜ |
+| S9 | GitHub Actions run 50399314358: Test job, 91 automated tests passed | 1.5, 3.1 | ✅ | ⬜ |
+| S10 | GitHub Actions run 50399314358: Package job, Docker image build and smoke test | 2.1, 3.1 | ✅ | ⬜ |
+| S11 | GitHub Actions run 50399314358: push to GitHub Container Registry | 3.2 | ✅ | ⬜ |
 
 ## Verification log
 
@@ -110,3 +130,8 @@ Legend: ⬜ not started · 🟡 in progress · ✅ verified
 | 2026-12-19 | Stage 9 publication | Commit `00425ea` pushed normally; pipeline run 50395661267: Build 10/10, Test 8/8, Package 10/10 steps succeeded; GHCR `latest` revision = `00425eaf654e…`. |
 | 2026-12-19 | 2.2, 2.3, 5.1–5.3, 6.3 | `loki -verify-config` and `alloy validate` passed; `config.alloy` matches `alloy fmt`. Stack updated with `docker compose up -d --build` (existing volumes and Prometheus history kept: max total 2059 before and after). Alloy runs as uid 473 with all capabilities dropped and only its config file mounted; Loki runs as uid 10001 without a published port; no container mounts `docker.sock`; host listens only on 127.0.0.1 (8000, 9090, 3000, 12201/udp). Traffic run (`--seed 10`): 1088 requests (200×442, 201×187, 204×187, 404×102, 422×94, 503×76), 0 unexpected. Loki counts matched the expected numbers exactly: ERROR 76 (= 503), WARNING 196 (= 404 + 422), INFO 1669 (5 startup + 1088 request logs + 187 created + 202 updated + 187 deleted). Alloy metrics: 1943 GELF messages received, 1941 sent to Loki, 2 dropped as `not_task_api` (two test messages with another tag), 0 parsing errors, 0 write drops. Every README LogQL example returned results. After re-creating the Loki container the stored logs were still there and new logs kept arriving (51 requests → 51 request logs). Grafana: Prometheus and Loki data sources healthy, dashboard unchanged. 91 tests passed twice (10 new monitoring configuration tests; each of 4 deliberate config breakages in a temporary copy made exactly one test fail). |
 | 2026-12-19 | 5.2, 5.3, 6.3, 8.6 | Reported by the project owner: in Grafana Explore (Loki) the ERROR level filter, a text search and all three log levels together were checked by hand, and a screenshot of each was taken. |
+| 2026-12-19 | Stage 10 publication | Commit `0b2adf6` pushed normally; pipeline run 50399314358: Build 10/10, Test 8/8, Package 10/10 steps succeeded; GHCR `latest` = `sha-0b2adf6`, revision label `0b2adf6a0523…`; the image pulled without credentials became healthy and runs as uid 10001. |
+| 2026-12-19 | 8.1 | Every blob reachable from all refs (65 file versions, 13 commits incl. the local backup branch) scanned for GitHub/AWS/Slack/Google tokens, private keys, JWTs, assigned passwords/secrets/tokens, credentials in URLs, e-mail addresses, personal Windows paths and numbers of 8+ digits: no secret, no e-mail address and no path found; the only long numbers are GitHub Actions run ids. No `.env`, PDF or `.docx` was ever committed. Commit metadata uses the owner's accepted public e-mail. `origin/main` has no attribution trailer; the three old commits with trailers exist only on the local branch `backup-before-rewrite`, although GitHub still serves them by direct SHA (they contain no secrets). |
+| 2026-12-19 | 1.7, 8.3 | Clean `git clone` of `main` (`0b2adf6`) into a new temporary folder: 38 files, no `.env`/PDF/DOCX, LF line endings. README steps followed: new venv + `pip install -r requirements-dev.txt` + `pip check` + `python -m pytest -v` = 91 passed; `cp .env.example .env` with a random Grafana password; `docker compose up -d --build` → all five services up, app healthy. Isolation from the running main stack (temporary, outside the repository): project name `esof401-cleanclone`, an override file with other host ports (18000, 19090, 13000, 22201/udp), another app image name and the matching GELF address. Prometheus target up, both rules loaded, Grafana data sources healthy, dashboard provisioned. README traffic command (`--base-url http://127.0.0.1:18000`): 1090 requests, 0 unexpected; Prometheus counters equal to the script summary; Loki ERROR 101 / WARNING 166 / INFO 1639 as expected; `TaskApiHighServerErrorRate` firing; all 4 panels with data; the main stack received no data from the clone. *Run with Docker*: `docker build --no-cache` (8 s), container healthy, the README curl checks gave 200/201/200, logs valid JSON, `docker stop` clean. GHCR image (`0b2adf6`) healthy. *Run locally*: uvicorn served `/health` and `/docs`. README curl examples fail in Windows PowerShell 5.1, so PowerShell equivalents were added and run successfully. |
+| 2026-12-19 | 4.x, 5.x, 6.x (main stack) | 91 tests passed. 90 s of traffic (`--seed 12`): 637 requests, 0 unexpected; Prometheus target up, `TaskApiHighServerErrorRate` firing, all 4 panels with data, Grafana data sources healthy; Loki ERROR 60 / WARNING 104 / INFO 989, equal to the numbers expected from the script summary. Existing volumes and `.env` unchanged. |
+| 2026-12-19 | 3.3, 8.6 | Reported by the project owner: screenshots of pipeline run 50399314358 taken and checked by hand (pipeline overview, 91 automated tests, Docker package job, GHCR push). |

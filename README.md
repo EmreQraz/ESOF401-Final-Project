@@ -9,6 +9,9 @@ packaged, deployed and observed with widely used free tools.
 - **Monitoring:** Prometheus (metrics and alert rules) and Grafana (dashboard)
 - **Logs:** Grafana Alloy (collection) and Grafana Loki (storage and search)
 
+The architecture diagram and the data flows are described in
+[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+
 ## Quick start: application + monitoring + logs
 
 Requirements: Docker Engine with Docker Compose v2 (Docker Desktop on Windows/macOS).
@@ -86,7 +89,9 @@ a clear error message.
 
 ## Run with Docker
 
-Requirements: Docker Engine (Docker Desktop on Windows/macOS).
+Requirements: Docker Engine (Docker Desktop on Windows/macOS). Stop the Compose
+stack first (`docker compose stop`) or use another host port, because both use
+port 8000.
 
 ```bash
 docker build -t task-api .
@@ -110,6 +115,18 @@ curl http://127.0.0.1:8000/metrics
 docker logs task-api                       # one JSON object per line
 docker stop task-api                       # graceful shutdown ("Application stopped" in the log)
 ```
+
+These commands are for Bash (Linux, macOS, Git Bash on Windows). In Windows
+PowerShell 5.1, `curl` is a different command and JSON quotes are removed from
+arguments, so use for example:
+
+```powershell
+Invoke-RestMethod http://127.0.0.1:8000/health
+Invoke-RestMethod -Method Post -Uri http://127.0.0.1:8000/tasks -ContentType "application/json" -Body '{"title": "First task"}'
+Invoke-RestMethod http://127.0.0.1:8000/tasks
+```
+
+The interactive documentation at http://127.0.0.1:8000/docs works in any browser.
 
 The image is based on `python:3.13.18-slim-trixie`, contains only the runtime
 dependencies, runs as the non-root user `app` (uid 10001) and defines a Docker
@@ -136,8 +153,11 @@ python -m pytest -v
 
 The test suite covers the CRUD endpoints, error responses (404, 422, 503, 500),
 the health endpoint, JSON log output (levels, format, no user input in logs),
-configuration validation, the task limit under concurrent requests and the
-`/metrics` output. Every test uses a fresh application with its own empty store
+configuration validation, the task limit under concurrent requests, the
+`/metrics` output and the consistency of the monitoring configuration (every
+metric used by the dashboard and the alert rules is exposed by the application,
+the dashboard's data sources are provisioned, and the log tag set in
+`docker-compose.yml` is the one Alloy keeps). Every test uses a fresh application with its own empty store
 and its own metrics registry, so tests are independent of each other. Warnings
 are treated as errors (`pytest.ini`).
 
@@ -187,7 +207,7 @@ and for logs `loki` and `alloy` (see [Logs](#logs-loki-and-alloy)).
   | `TaskApiHighServerErrorRate` | More than 5 % of requests return HTTP 5xx over 5 minutes, for 1 minute | warning |
 
 - **Grafana** (`grafana/grafana:13.4.0`) is configured from files at startup
-  (provisioning): the Prometheus data source
+  (provisioning): the Prometheus and Loki data sources
   (`monitoring/grafana/provisioning/datasources/`) and the dashboard
   *Task Management API — Yunus Emre Kiraz*
   (`monitoring/grafana/dashboards/task-api-dashboard.json`) with four panels:
@@ -199,9 +219,9 @@ and for logs `loki` and `alloy` (see [Logs](#logs-loki-and-alloy)).
   | p95 response latency | `histogram_quantile(0.95, sum by (le) (rate(http_request_duration_seconds_bucket[…])))` |
   | Stored tasks | `tasks_stored` |
 
-- **Data** is kept in the named volumes `prometheus-data` and `grafana-data`,
-  so metrics history and Grafana settings survive restarts and re-created
-  containers.
+- **Data** is kept in the named volumes `prometheus-data`, `grafana-data` and
+  `loki-data`, so metrics history, Grafana settings and logs survive restarts
+  and re-created containers.
 - **Grafana password**: read from `.env` (ignored by Git). Grafana stores it on
   its first start; to change it later use Grafana's user settings.
 
@@ -302,7 +322,8 @@ IPv4 only, every request would be delayed by about 2 seconds.
 
 ## CI/CD pipeline
 
-`.github/workflows/ci.yml` runs on every push and pull request to `main`:
+`.github/workflows/ci.yml` runs on every push and pull request to `main`, and
+can also be started by hand from the *Actions* tab:
 
 1. **Build** – install dependencies, `pip check`, compile and import the application
 2. **Test** – run the automated tests
@@ -331,6 +352,7 @@ monitoring/prometheus/  Prometheus configuration and alert rules
 monitoring/grafana/     Grafana provisioning (data sources, dashboard provider) and dashboard JSON
 monitoring/loki/        Loki configuration
 monitoring/alloy/       Alloy configuration (log collection pipeline)
+docs/ARCHITECTURE.md    Architecture diagram, data flows, ports and configuration files
 docs/CHECKLIST.md       Assignment compliance checklist with verification log
 docs/LESSONS_LEARNED.md Problems met during the project and their solutions
 .github/workflows/      CI/CD pipeline

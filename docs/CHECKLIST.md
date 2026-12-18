@@ -18,11 +18,11 @@ Legend: ⬜ not started · 🟡 in progress · ✅ verified
 
 | # | Requirement | Evidence / file | Status |
 |---|---|---|---|
-| 1.1 | Web API with 2–4 endpoints (task CRUD: `POST /tasks`, `GET /tasks`, `PUT /tasks/{id}`, `DELETE /tasks/{id}`) | `app/routes.py`, tests | ⬜ |
-| 1.2 | Health endpoint `/health` | `app/routes.py`, tests | ⬜ |
-| 1.3 | Structured JSON logs at INFO, WARNING and ERROR level | `app/logging_config.py`, tests | ⬜ |
-| 1.4 | Controlled ERROR path: `MAX_TASKS` limit returns 503 and logs ERROR | `app/storage.py`, tests | ⬜ |
-| 1.5 | At least one automated test, runnable in the pipeline | `tests/` | ⬜ |
+| 1.1 | Web API with 2–4 endpoints (task CRUD: `POST /tasks`, `GET /tasks`, `PUT /tasks/{id}`, `DELETE /tasks/{id}`) | `app/routes.py`, `tests/test_tasks.py` | ✅ |
+| 1.2 | Health endpoint `/health` | `app/routes.py`, `tests/test_health.py` | ✅ |
+| 1.3 | Structured JSON logs at INFO, WARNING and ERROR level | `app/logging_config.py`, `tests/test_logging.py` | ✅ |
+| 1.4 | Controlled ERROR path: `MAX_TASKS` limit returns 503 and logs ERROR | `app/storage.py`, `tests/test_tasks.py`, `tests/test_concurrency.py` | ✅ |
+| 1.5 | At least one automated test, runnable in the pipeline | `tests/` (61 tests pass locally; pipeline run pending, Stage 6) | 🟡 |
 | 1.6 | Public GitHub repository `ESOF401-Final-Project` | GitHub | ⬜ |
 | 1.7 | Clear `README.md` explaining how to run everything | `README.md` | ⬜ |
 
@@ -75,7 +75,7 @@ Legend: ⬜ not started · 🟡 in progress · ✅ verified
 | 7.1 | One architecture diagram (app, tools, code/metrics/logs flow) | `docs/ARCHITECTURE.md`, report | ⬜ |
 | 7.2 | Explanation of key configuration lines for each tool | Report | ⬜ |
 | 7.3 | "Why these tools": 2–3 sentences per phase vs. an alternative | Report | ⬜ |
-| 7.4 | Problems and lessons learned | `docs/LESSONS_LEARNED.md`, report | ⬜ |
+| 7.4 | Problems and lessons learned | `docs/LESSONS_LEARNED.md`, report | 🟡 |
 | 7.5 | Statement of AI assistance used | Report | ⬜ |
 
 ## 8. Submission and reproducibility (10 pts)
@@ -95,3 +95,6 @@ Legend: ⬜ not started · 🟡 in progress · ✅ verified
 |---|---|---|
 | 2026-12-18 | 8.2 | `git check-ignore` confirms `ESOF401_Final_Assignment_Deploy_and_Observe.pdf`, `ozetle.pdf` and `*.docx` are ignored; a throwaway Docker build showed that neither PDF is in the build context. |
 | 2026-12-18 | Environment | Fresh virtual environment installed from `requirements-dev.txt`; `pip check` reported no broken requirements. |
+| 2026-12-18 | 1.1, 1.2, 1.4 | Manual check against a running uvicorn server (`MAX_TASKS=3`) with curl: 201/200/204 for valid CRUD calls, 404 for missing ids, 422 for invalid bodies and ids, 503 when the limit is reached; `/health` returns 200. Automated tests pending (Stage 3). |
+| 2026-12-18 | 1.3 | 36 log lines from that run parsed as valid JSON; INFO, WARNING (404, 422) and ERROR (limit reached) all present. Automated tests pending (Stage 3). |
+| 2026-12-18 | 1.1–1.4, 1.5 | `pytest`: 61 tests pass (5 files: CRUD, 404, 422, 503, re-create after delete, 500 via monkeypatch, log levels, JSON format, no user input in logs, invalid environment variables, concurrency). Full suite run 3 times, once in reverse order and each file alone: all passed. Mutation checks on a throwaway copy (lock removed, user input logged, limit check removed) made the relevant tests fail, so the tests do detect these bugs. |

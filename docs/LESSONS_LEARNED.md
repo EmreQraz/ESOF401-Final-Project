@@ -1,0 +1,15 @@
+# Problems and Lessons Learned
+
+A running log of problems met during the project and how they were solved.
+It is the source for the "Problems and lessons learned" section of the report.
+
+| # | Stage | Problem | Cause | Solution |
+|---|---|---|---|---|
+| 1 | 1 – Setup | Git on this Windows machine converts line endings to CRLF (`core.autocrlf=true` in the system Git config). | Windows default Git installation setting. | Added `.gitattributes` with `* text=auto eol=lf`, so files are stored with LF and work inside Linux containers and on Ubuntu CI runners. Verified with `git ls-files --eol`. |
+| 2 | 1 – Setup | FastAPI's `TestClient` printed a deprecation warning: Starlette 1.x no longer recommends the `httpx` package. | Starlette moved its test client to the `httpx2` package. | Replaced `httpx` with `httpx2==2.18.1` in `requirements-dev.txt`; a smoke test run with deprecation warnings treated as errors passed. |
+| 3 | 1 – Setup | The assignment PDF was referred to as `ozetle.pdf`, but the actual file is `ESOF401_Final_Assignment_Deploy_and_Observe.pdf`. | Different file name used in conversation. | Both names are excluded in `.gitignore` and `.dockerignore`; verified with `git check-ignore` and a throwaway Docker build. |
+| 4 | 2 – Application | Uvicorn writes its own logs as plain text, which would mix with our JSON logs. | Uvicorn installs its own log handlers at startup. | `configure_logging()` removes uvicorn's handlers so its records go through the JSON formatter, and disables uvicorn's access log because the app writes its own JSON request log. |
+| 5 | 2 – Application | When the local server was stopped with `kill` on Windows, the "Application stopped" log line did not appear. | On Windows the process is terminated immediately, so the shutdown code never runs. | No code change needed. The shutdown log itself is covered by `test_startup_and_shutdown_are_logged` (Stage 3); graceful shutdown on SIGTERM will be checked inside the Linux container in Stage 4. |
+| 6 | 3 – Tests | All tests passed on the first run, which does not prove that they can detect bugs. | A test that never fails gives no confidence. | Mutation check on a throwaway copy of the code: removing the store lock, logging user input and removing the limit check each made the matching tests fail. |
+| 7 | 3 – Tests | A race condition (two requests passing the `MAX_TASKS` check at the same time) depends on timing, so a simple test may pass even when the bug exists. | By default Python switches between threads only every 5 ms, which lowers the chance that two threads interleave inside the store. | The concurrency tests start all threads together with a `threading.Barrier` and lower `sys.setswitchinterval` during the test. With the lock removed, the tests failed in 9 of 10 test executions (5 runs × 2 tests); with the lock, they always pass. |
+| 8 | 3 – Tests | `git diff --check` reported nothing for new files. | It only checks files Git already tracks; new (untracked) files are skipped. | New files are checked with `git diff --no-index --check -- /dev/null <file>` until they are committed. |

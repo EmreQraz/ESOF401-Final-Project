@@ -202,10 +202,55 @@ HTTP methods as `other`.
 - **Grafana password**: read from `.env` (ignored by Git). Grafana stores it on
   its first start; to change it later use Grafana's user settings.
 
-To see the alerts work: start the stack with a small limit
-(`MAX_TASKS=5` in `.env`) and keep creating tasks so that `POST /tasks` returns
-503, or stop the application with `docker compose stop app` for more than a
-minute.
+## Generating traffic
+
+`scripts/generate_traffic.py` sends realistic requests to the running API so
+that the dashboard and the alerts have data. It uses only the Python standard
+library (no `pip install` needed) and runs on Windows, Linux and macOS.
+
+```bash
+# Default: 3 minutes at 5 requests/second, overload phase from 60 s to 120 s
+python scripts/generate_traffic.py
+
+# Normal traffic only (no 503 errors), 2 minutes at 10 requests/second
+python scripts/generate_traffic.py --duration 120 --rate 10 --overload-for 0
+
+# Longer overload, repeatable request sequence
+python scripts/generate_traffic.py --duration 300 --overload-at 30 --overload-for 180 --seed 42
+```
+
+On Linux/macOS use `python3` if `python` is not available.
+
+| Option | Default | Meaning |
+|---|---|---|
+| `--base-url` | `http://127.0.0.1:8000` | API address |
+| `--duration` | `180` | Total run time in seconds |
+| `--rate` | `5` | Requests per second |
+| `--overload-at` | `60` | Seconds after start when the overload phase begins |
+| `--overload-for` | `60` | Length of the overload phase in seconds (`0` disables it) |
+| `--seed` | random | Random seed for a repeatable request sequence |
+
+What it sends:
+
+- **Normal phase:** successful CRUD requests (200, 201, 204), requests for a
+  task that does not exist (404) and invalid request bodies (422).
+- **Overload phase:** the script creates tasks until `MAX_TASKS` is reached;
+  new tasks are then rejected with **503**. When the phase ends, these extra
+  tasks are deleted again.
+- At the end (also after Ctrl+C) every task created by the script is deleted
+  and a summary by HTTP status code is printed. The exit code is `1` if any
+  response was not the expected one.
+
+With the default settings about 30 % of the requests in the overload phase
+return 503, so the `TaskApiHighServerErrorRate` alert becomes *pending* and
+then *firing* in Prometheus (http://localhost:9090/alerts). It resolves a few
+minutes after the overload ends. `TaskApiDown` can be seen by stopping the
+application for more than a minute: `docker compose stop app`, then
+`docker compose start app`.
+
+The default address uses `127.0.0.1` rather than `localhost`: on Windows,
+`localhost` is tried over IPv6 first, and because the ports are published on
+IPv4 only, every request would be delayed by about 2 seconds.
 
 ## CI/CD pipeline
 
@@ -233,6 +278,7 @@ app/                    Application code
   logging_config.py     JSON log formatter
   config.py             Settings from environment variables
 tests/                  Automated tests (pytest)
+scripts/                Traffic generator (generate_traffic.py)
 monitoring/prometheus/  Prometheus configuration and alert rules
 monitoring/grafana/     Grafana provisioning (data source, dashboard provider) and dashboard JSON
 docs/CHECKLIST.md       Assignment compliance checklist with verification log

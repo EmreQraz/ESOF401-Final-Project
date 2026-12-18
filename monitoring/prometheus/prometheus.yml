@@ -1,0 +1,21 @@
+# Prometheus configuration for the Task Management API.
+
+global:
+  # How often Prometheus reads (scrapes) metrics from every target.
+  scrape_interval: 15s
+  # How often alert rules are evaluated.
+  evaluation_interval: 15s
+
+# Alert rules are kept in a separate file (mounted next to this one).
+rule_files:
+  - /etc/prometheus/alert_rules.yml
+
+scrape_configs:
+  # Every series scraped from this target gets the label job="task-api".
+  - job_name: task-api
+    metrics_path: /metrics
+    static_configs:
+      # "app" is the service name in docker-compose.yml. Inside the Compose
+      # network, Docker's DNS resolves it to the application container, so
+      # "localhost" would be wrong here: it would point to Prometheus itself.
+      - targets: ["app:8000"]

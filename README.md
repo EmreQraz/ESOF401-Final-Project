@@ -4,8 +4,30 @@ A small REST API for managing tasks, built to demonstrate how an application is
 packaged, deployed and observed with widely used free tools.
 
 - **Application:** Python 3.13, FastAPI, structured JSON logging, Prometheus metrics
-- **Packaging:** Docker
+- **Packaging:** Docker and Docker Compose
 - **CI/CD:** GitHub Actions (build → test → package), image published to GitHub Container Registry
+- **Monitoring:** Prometheus (metrics and alert rules) and Grafana (dashboard)
+
+## Quick start: application + Prometheus + Grafana
+
+Requirements: Docker Engine with Docker Compose v2 (Docker Desktop on Windows/macOS).
+
+```bash
+cp .env.example .env          # Windows PowerShell: Copy-Item .env.example .env
+# edit .env and set GRAFANA_ADMIN_PASSWORD
+docker compose up -d --build
+docker compose ps             # app shows "(healthy)" after a few seconds
+```
+
+| Service | URL | Notes |
+|---|---|---|
+| Task API | http://localhost:8000 | API docs at `/docs`, metrics at `/metrics` |
+| Prometheus | http://localhost:9090 | Scrape target status at *Status → Targets*, alerts at *Alerts* |
+| Grafana | http://localhost:3000/d/task-api | Log in with `GRAFANA_ADMIN_USER` / `GRAFANA_ADMIN_PASSWORD` from `.env` |
+
+All ports are published on `127.0.0.1` only. Stop the stack with
+`docker compose stop` (keeps containers) or `docker compose down` (removes
+containers, keeps the data volumes).
 
 [![CI/CD](https://github.com/EmreQraz/ESOF401-Final-Project/actions/workflows/ci.yml/badge.svg)](https://github.com/EmreQraz/ESOF401-Final-Project/actions/workflows/ci.yml)
 
@@ -147,6 +169,44 @@ Labels use route templates, so `/tasks/1` and `/tasks/2` are both counted as
 `/tasks/{task_id}`; unknown paths are grouped as `unmatched` and non-standard
 HTTP methods as `other`.
 
+## Monitoring (Prometheus and Grafana)
+
+`docker-compose.yml` starts three services: `app`, `prometheus` and `grafana`.
+
+- **Prometheus** (`prom/prometheus:v3.17.0`) scrapes `http://app:8000/metrics`
+  every 15 seconds (`monitoring/prometheus/prometheus.yml`). Inside the Compose
+  network the application is reached by its service name `app`.
+- **Alert rules** (`monitoring/prometheus/alert_rules.yml`):
+
+  | Alert | Condition | Severity |
+  |---|---|---|
+  | `TaskApiDown` | Prometheus cannot scrape the application for 1 minute | critical |
+  | `TaskApiHighServerErrorRate` | More than 5 % of requests return HTTP 5xx over 5 minutes, for 1 minute | warning |
+
+- **Grafana** (`grafana/grafana:13.4.0`) is configured from files at startup
+  (provisioning): the Prometheus data source
+  (`monitoring/grafana/provisioning/datasources/`) and the dashboard
+  *Task Management API — Yunus Emre Kiraz*
+  (`monitoring/grafana/dashboards/task-api-dashboard.json`) with four panels:
+
+  | Panel | PromQL (simplified) |
+  |---|---|
+  | Request rate | `sum by (route) (rate(http_requests_total[…]))` |
+  | HTTP errors (4xx and 5xx) | `sum(rate(http_requests_total{status_code=~"4.."}[…]))`, same for `5..` |
+  | p95 response latency | `histogram_quantile(0.95, sum by (le) (rate(http_request_duration_seconds_bucket[…])))` |
+  | Stored tasks | `tasks_stored` |
+
+- **Data** is kept in the named volumes `prometheus-data` and `grafana-data`,
+  so metrics history and Grafana settings survive restarts and re-created
+  containers.
+- **Grafana password**: read from `.env` (ignored by Git). Grafana stores it on
+  its first start; to change it later use Grafana's user settings.
+
+To see the alerts work: start the stack with a small limit
+(`MAX_TASKS=5` in `.env`) and keep creating tasks so that `POST /tasks` returns
+503, or stop the application with `docker compose stop app` for more than a
+minute.
+
 ## CI/CD pipeline
 
 `.github/workflows/ci.yml` runs on every push and pull request to `main`:
@@ -173,8 +233,12 @@ app/                    Application code
   logging_config.py     JSON log formatter
   config.py             Settings from environment variables
 tests/                  Automated tests (pytest)
+monitoring/prometheus/  Prometheus configuration and alert rules
+monitoring/grafana/     Grafana provisioning (data source, dashboard provider) and dashboard JSON
 docs/CHECKLIST.md       Assignment compliance checklist with verification log
 docs/LESSONS_LEARNED.md Problems met during the project and their solutions
 .github/workflows/      CI/CD pipeline
 Dockerfile              Container image definition
+docker-compose.yml      Application + Prometheus + Grafana
+.env.example            Template for the local .env file (Grafana login, app settings)
 ```

@@ -31,8 +31,8 @@ Legend: ⬜ not started · 🟡 in progress · ✅ verified
 | # | Requirement | Evidence / file | Status |
 |---|---|---|---|
 | 2.1 | `Dockerfile` for the application (pinned slim base, runtime dependencies only, non-root user, HEALTHCHECK, exec-form CMD, single worker) | `Dockerfile`, `.dockerignore` | ✅ |
-| 2.2 | `docker-compose.yml` starts the application **and** the other tools together | `docker-compose.yml` | ⬜ |
-| 2.3 | Docker images pinned to specific versions | `Dockerfile` ✅ (`python:3.13.18-slim-trixie`), `docker-compose.yml` pending | 🟡 |
+| 2.2 | `docker-compose.yml` starts the application **and** the other tools together | `docker-compose.yml` (app, prometheus, grafana) | ✅ |
+| 2.3 | Docker images pinned to specific versions | `python:3.13.18-slim-trixie`, `prom/prometheus:v3.17.0`, `grafana/grafana:13.4.0` | ✅ |
 
 ## 3. Deployment – GitHub Actions (15 pts)
 
@@ -47,10 +47,10 @@ Legend: ⬜ not started · 🟡 in progress · ✅ verified
 | # | Requirement | Evidence / file | Status |
 |---|---|---|---|
 | 4.1 | `/metrics` endpoint exposed by the application | `app/metrics.py`, `app/routes.py`, `tests/test_metrics.py` | ✅ |
-| 4.2 | `prometheus.yml` scrapes the application | `monitoring/prometheus/prometheus.yml`, Targets page = UP | ⬜ |
-| 4.3 | Grafana dashboard with at least 2 panels | `monitoring/grafana/dashboards/` | ⬜ |
-| 4.4 | (Plus) Alert rule | `monitoring/prometheus/alert_rules.yml` | ⬜ |
-| 4.5 | Name "Yunus Emre Kiraz" visible in the dashboard | Dashboard title | ⬜ |
+| 4.2 | `prometheus.yml` scrapes the application | `monitoring/prometheus/prometheus.yml`, target `app:8000` = up | ✅ |
+| 4.3 | Grafana dashboard with at least 2 panels | `monitoring/grafana/dashboards/task-api-dashboard.json` (4 panels, provisioned) | ✅ |
+| 4.4 | (Plus) Alert rule | `monitoring/prometheus/alert_rules.yml` (`TaskApiDown`, `TaskApiHighServerErrorRate`; both seen firing) | ✅ |
+| 4.5 | Name "Yunus Emre Kiraz" visible in the dashboard | Dashboard title "Task Management API — Yunus Emre Kiraz"; screenshot pending | 🟡 |
 
 ## 5. Logging – Loki + Alloy (bonus, up to 5 pts)
 
@@ -65,7 +65,7 @@ Legend: ⬜ not started · 🟡 in progress · ✅ verified
 | # | Requirement | Evidence / file | Status |
 |---|---|---|---|
 | 6.1 | Traffic generator (normal requests and some errors) | `scripts/generate_traffic.py` | ⬜ |
-| 6.2 | Metrics appear on the dashboard after traffic | Screenshot | ⬜ |
+| 6.2 | Metrics appear on the dashboard after traffic | All 4 panel queries returned data through Grafana's API; screenshot pending | 🟡 |
 | 6.3 | Error logs visible (Loki if bonus is done) | Screenshot | ⬜ |
 
 ## 7. Documentation (15 + 5 pts)
@@ -103,3 +103,4 @@ Legend: ⬜ not started · 🟡 in progress · ✅ verified
 | 2026-12-18 | Repository history | Automatically added `Co-Authored-By` trailers removed from the first three commit messages (before any CI run or package existed). Old → new: `45732ab` → `30a0e9d`, `419b4f2` → `9ea1f23`, `d3946ce` → `85be6ec`. Trees, author/committer names, e-mails and dates verified identical; 62 tests passed; pushed with `--force-with-lease` pinned to `d3946ce`; remote `main` = local `main` = `85be6ec`. |
 | 2026-12-18 | 1.5, 3.1, 3.2 | Pipeline run 50379945402 (push of `b451cce`, runner `ubuntu-24.04`): Build 15 s, Test 12 s, Package 31 s, every step `success`. The Test job runs `pytest -v`, which fails when tests fail or none are collected. The Package job built the image, passed the smoke test (healthy, `/health` 200, non-root) and pushed `ghcr.io/emreqraz/esof401-final-project:latest` and `:sha-b451cce`. Both tags pulled without credentials (package is public), point to the same image, carry the `org.opencontainers.image.source`/`revision` labels, and the container became healthy locally (HTTP 200/201, uid 10001). |
 | 2026-12-18 | 4.1 | `/metrics` exposes `http_requests_total` (method, route, status_code), `http_request_duration_seconds` (histogram) and `tasks_stored` (gauge) from a separate registry per app. Tests: 81 passed, twice (17 new metric tests, 2 new log-leak tests). Mutation checks on throwaway copies: double counting, counting `/health`/`/metrics`, raw URL as label, a shared global registry and skipping requests that raise were each caught by failing tests. Real HTTP against uvicorn (`MAX_TASKS=2`): 12 requests produced exactly 12 counted samples with the right route templates and status codes (201, 200, 204, 404, 422, 503, 405); 5 `/health` calls were not counted; no raw ids or user input in `/metrics` or in the logs. Same checks in the Docker image `esof401-task-api:stage7`. |
+| 2026-12-18 | 2.2, 2.3, 4.2–4.5, 6.2 | `promtool check config` / `check rules`: valid, 2 rules. Stack started as a separate Compose project `esof401-verify` (temporary random Grafana password, `MAX_TASKS=5`): app healthy, ports bound to 127.0.0.1 only, Prometheus 3.17.0 target `http://app:8000/metrics` up, both rules loaded; Grafana 13.4.0 data source health OK, dashboard `task-api` provisioned with the exact title and 4 panels, anonymous API access 401. 95 s of traffic (1239 requests: 200×690, 201×5, 404×117, 422×86, 503×341): every panel query returned data through Grafana; `TaskApiHighServerErrorRate` fired at 27.87 % 5xx; stopping the app made `up` 0 and `TaskApiDown` fired; both alerts cleared after the app was back. After re-creating the Prometheus and Grafana containers, metric history (503 counter max 341) and a Grafana dashboard star were still present. Grafana startup log: 0 errors after the mount fix. |

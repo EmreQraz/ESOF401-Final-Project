@@ -1,0 +1,16 @@
+# Grafana reads this file at startup and creates the Prometheus data source,
+# so no manual setup in the web interface is needed.
+apiVersion: 1
+
+datasources:
+  - name: Prometheus
+    type: prometheus
+    # Fixed id that the dashboard JSON refers to. Without it, Grafana would
+    # generate a random id and the dashboard panels would find no data source.
+    uid: prometheus
+    # "proxy": the Grafana server (not the browser) sends the queries, so the
+    # Compose service name "prometheus" can be resolved.
+    access: proxy
+    url: http://prometheus:9090
+    isDefault: true
+    editable: false

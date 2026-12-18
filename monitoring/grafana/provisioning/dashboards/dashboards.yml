@@ -1,0 +1,13 @@
+# Tells Grafana to load dashboard JSON files from a folder at startup.
+apiVersion: 1
+
+providers:
+  - name: task-api
+    type: file
+    # The dashboard is defined in the repository; changes in the web interface
+    # cannot be saved over it, and it cannot be deleted there.
+    disableDeletion: true
+    allowUiUpdates: false
+    options:
+      # Folder mounted from monitoring/grafana/dashboards (see docker-compose.yml).
+      path: /etc/grafana/dashboards

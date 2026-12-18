@@ -1,0 +1,34 @@
+# Alert rules for the Task Management API.
+# Prometheus evaluates every rule regularly. When the expression returns a
+# result for the whole "for" duration, the alert changes from pending to firing.
+# Active alerts are listed at http://localhost:9090/alerts.
+
+groups:
+  - name: task-api
+    rules:
+      # The service cannot be scraped: the container is stopped, crashed or
+      # unreachable. "up" is set by Prometheus itself for every target.
+      - alert: TaskApiDown
+        expr: up{job="task-api"} == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: Task Management API is down
+          description: Prometheus has not been able to scrape {{ $labels.instance }} for more than 1 minute.
+
+      # More than 5 % of user requests end with a server error (HTTP 5xx), for
+      # example 503 when the MAX_TASKS limit is reached or 500 after a bug.
+      # Without traffic the division has no result, so the alert stays quiet.
+      - alert: TaskApiHighServerErrorRate
+        expr: |
+          sum(rate(http_requests_total{job="task-api", status_code=~"5.."}[5m]))
+            /
+          sum(rate(http_requests_total{job="task-api"}[5m]))
+            > 0.05
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: High rate of server errors
+          description: "{{ $value | humanizePercentage }} of requests failed with HTTP 5xx during the last 5 minutes."

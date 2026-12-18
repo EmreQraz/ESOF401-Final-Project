@@ -1,0 +1,70 @@
+# Starts the application together with Prometheus and Grafana.
+#
+#   cp .env.example .env      # then set your own Grafana password in .env
+#   docker compose up -d --build
+#
+# All ports are published on 127.0.0.1 only, so the services are reachable
+# from this computer but not from other machines on the network.
+
+name: esof401-task-api
+
+services:
+  app:
+    build: .
+    image: esof401-task-api:local
+    environment:
+      MAX_TASKS: ${MAX_TASKS:-100}
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+    ports:
+      - "127.0.0.1:8000:8000"
+    restart: unless-stopped
+    # The HEALTHCHECK is defined in the Dockerfile.
+
+  prometheus:
+    image: prom/prometheus:v3.17.0
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.path=/prometheus
+      - --storage.tsdb.retention.time=7d
+    volumes:
+      # Configuration from the repository, mounted read-only.
+      - ./monitoring/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./monitoring/prometheus/alert_rules.yml:/etc/prometheus/alert_rules.yml:ro
+      # Named volume: collected metrics survive container restarts and re-creation.
+      - prometheus-data:/prometheus
+    ports:
+      - "127.0.0.1:9090:9090"
+    depends_on:
+      app:
+        # Start scraping only after the application reports healthy.
+        condition: service_healthy
+    restart: unless-stopped
+
+  grafana:
+    image: grafana/grafana:13.4.0
+    environment:
+      GF_SECURITY_ADMIN_USER: ${GRAFANA_ADMIN_USER:-admin}
+      # Required: Compose stops with this message if the password is not set.
+      # The password lives only in the local .env file, which Git ignores.
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:?Set GRAFANA_ADMIN_PASSWORD in .env (copy .env.example)}
+      GF_USERS_ALLOW_SIGN_UP: "false"
+      # Do not send anonymous usage statistics to grafana.com.
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+    volumes:
+      # Only the two provisioning sub-folders this project uses are mounted;
+      # mounting the whole provisioning folder would hide the image's own empty
+      # plugins/ and alerting/ folders and make Grafana log errors at startup.
+      - ./monitoring/grafana/provisioning/datasources:/etc/grafana/provisioning/datasources:ro
+      - ./monitoring/grafana/provisioning/dashboards:/etc/grafana/provisioning/dashboards:ro
+      - ./monitoring/grafana/dashboards:/etc/grafana/dashboards:ro
+      # Named volume: Grafana's database (users, settings) survives restarts.
+      - grafana-data:/var/lib/grafana
+    ports:
+      - "127.0.0.1:3000:3000"
+    depends_on:
+      - prometheus
+    restart: unless-stopped
+
+volumes:
+  prometheus-data:
+  grafana-data:

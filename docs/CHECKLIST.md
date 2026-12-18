@@ -23,7 +23,7 @@ Legend: ⬜ not started · 🟡 in progress · ✅ verified
 | 1.3 | Structured JSON logs at INFO, WARNING and ERROR level | `app/logging_config.py`, `tests/test_logging.py` | ✅ |
 | 1.4 | Controlled ERROR path: `MAX_TASKS` limit returns 503 and logs ERROR | `app/storage.py`, `tests/test_tasks.py`, `tests/test_concurrency.py` | ✅ |
 | 1.5 | At least one automated test, runnable in the pipeline | `tests/` (61 tests pass locally; pipeline run pending, Stage 6) | 🟡 |
-| 1.6 | Public GitHub repository `ESOF401-Final-Project` | GitHub | ⬜ |
+| 1.6 | Public GitHub repository `ESOF401-Final-Project` | https://github.com/EmreQraz/ESOF401-Final-Project | ✅ |
 | 1.7 | Clear `README.md` explaining how to run everything | `README.md` | ⬜ |
 
 ## 2. Packaging – Docker (15 pts)
@@ -86,7 +86,7 @@ Legend: ⬜ not started · 🟡 in progress · ✅ verified
 | 8.2 | Assignment PDF and Word report excluded from the repository | `.gitignore`, `.dockerignore` | ✅ |
 | 8.3 | System starts from a clean clone by following the README | Clean-clone test | ⬜ |
 | 8.4 | Word report, 10–15 pages, named `Name_Surname_StudentID_ESOF401_Final.docx`, name and ID on cover | Report (not in repository) | ⬜ |
-| 8.5 | Repository is public | GitHub | ⬜ |
+| 8.5 | Repository is public | GitHub (anonymous HTTP 200) | ✅ |
 | 8.6 | Real screenshots of pipeline, dashboard and logs | Report | ⬜ |
 
 ## Verification log
@@ -99,3 +99,5 @@ Legend: ⬜ not started · 🟡 in progress · ✅ verified
 | 2026-12-18 | 1.3 | 36 log lines from that run parsed as valid JSON; INFO, WARNING (404, 422) and ERROR (limit reached) all present. Automated tests pending (Stage 3). |
 | 2026-12-18 | 1.1–1.4, 1.5 | `pytest`: 61 tests pass (5 files: CRUD, 404, 422, 503, re-create after delete, 500 via monkeypatch, log levels, JSON format, no user input in logs, invalid environment variables, concurrency). Full suite run 3 times, once in reverse order and each file alone: all passed. Mutation checks on a throwaway copy (lock removed, user input logged, limit check removed) made the relevant tests fail, so the tests do detect these bugs. |
 | 2026-12-18 | 2.1 | Image `esof401-task-api` built from `python:3.13.18-slim-trixie` (Python 3.13.18, Debian 13), 202 MB (base 178 MB + ~20 MB dependencies). Container reached `healthy` in 3 s; the same 18 HTTP checks as Stage 2 gave the expected 200/201/204/404/422/503 codes; all `docker logs` lines are valid JSON; process runs as `uid=10001(app)` and cannot write to `/app`; `docker stop` took 0.7 s with exit code 0 and logged "Application stopped"; after `docker start` the task list was empty; `LOG_LEVEL=WARNING` hides all INFO lines; `MAX_TASKS=0` stops the container with exit code 1. The image contains only `app/*.py` and `requirements.txt` in `/app`, no PDF/DOCX/.env files, no pytest/httpx2, and no 8+ digit numbers. Unit tests: 62 passed (2 runs). |
+| 2026-12-18 | 1.6, 8.5 | First push `git push -u origin main` (no force): remote `main` = local `main` (then `d3946ce`). Anonymous request to the repository page returned HTTP 200; the assignment PDF URL on `main` returned HTTP 404. |
+| 2026-12-18 | Repository history | Automatically added `Co-Authored-By` trailers removed from the first three commit messages (before any CI run or package existed). Old → new: `45732ab` → `30a0e9d`, `419b4f2` → `9ea1f23`, `d3946ce` → `85be6ec`. Trees, author/committer names, e-mails and dates verified identical; 62 tests passed; pushed with `--force-with-lease` pinned to `d3946ce`; remote `main` = local `main` = `85be6ec`. |

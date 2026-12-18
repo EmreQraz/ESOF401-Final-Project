@@ -1,39 +1,18 @@
-# Files that must never be sent to the Docker build context.
-# Keeping the context small makes builds faster and prevents
-# private or unnecessary files from ending up inside the image.
-#
-# Unlike .gitignore, a pattern here matches only at the top level of the
-# project. The "**/" prefix makes a pattern match in every sub-folder too.
+# Allowlist: exclude everything from the Docker build context, then
+# re-include only the files the image build needs. New files in the
+# project are therefore excluded automatically unless listed here.
+*
 
-# Course material and private documents (anywhere in the project)
-**/ESOF401_Final_Assignment_Deploy_and_Observe.pdf
-**/ozetle.pdf
-**/*.docx
+# Files needed to build the image
+!Dockerfile
+!requirements.txt
+!app/
 
-# Secrets and local environment (anywhere in the project)
+# Never include these, even inside the re-included app/ folder
+# ("**/" makes a pattern match in every sub-folder)
+**/__pycache__
+**/*.py[cod]
 **/.env
 **/.env.*
-
-# Version control, CI and editor files
-.git/
-.github/
-.gitignore
-.gitattributes
-.vscode/
-.idea/
-.claude/
-
-# Python caches and virtual environments (anywhere in the project)
-**/__pycache__/
-**/*.py[cod]
-.venv/
-venv/
-.pytest_cache/
-
-# Project parts that are not needed inside the application image
-docs/
-monitoring/
-scripts/
-tests/
-pytest.ini
-requirements-dev.txt
+**/*.pdf
+**/*.docx

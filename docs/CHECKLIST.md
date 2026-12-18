@@ -72,7 +72,7 @@ Legend: ⬜ not started · 🟡 in progress · ✅ verified
 
 | # | Requirement | Evidence / file | Status |
 |---|---|---|---|
-| 7.1 | One architecture diagram (app, tools, code/metrics/logs flow) | `docs/ARCHITECTURE.md` (Mermaid diagram, flows, ports, configuration files); rendering on GitHub still to be checked; report pending | 🟡 |
+| 7.1 | One architecture diagram (app, tools, code/metrics/logs flow) | `docs/ARCHITECTURE.md` (Mermaid diagram, renders on GitHub); compact version for the report: `docs/diagrams/architecture.svg` / `.png` | ✅ |
 | 7.2 | Explanation of key configuration lines for each tool | Report | ⬜ |
 | 7.3 | "Why these tools": 2–3 sentences per phase vs. an alternative | Report | ⬜ |
 | 7.4 | Problems and lessons learned | `docs/LESSONS_LEARNED.md`, report | 🟡 |
@@ -87,27 +87,29 @@ Legend: ⬜ not started · 🟡 in progress · ✅ verified
 | 8.3 | System starts from a clean clone by following the README | Clean clone from GitHub, isolated Compose project | ✅ |
 | 8.4 | Word report, 10–15 pages, named `Name_Surname_StudentID_ESOF401_Final.docx`, name and ID on cover | Report (not in repository) | ⬜ |
 | 8.5 | Repository is public | GitHub (anonymous HTTP 200) | ✅ |
-| 8.6 | Real screenshots of pipeline, dashboard and logs | All taken (see *Screenshots for the report*); still to be placed in the report | ✅ |
+| 8.6 | Real screenshots of pipeline, dashboard and logs | All 12 taken (see *Screenshots for the report*); still to be placed in the report | ✅ |
 
 ## Screenshots for the report
 
-All screenshots were taken by the project owner from the running system; none
-are stored in the repository. Every one of them still has to be placed in the
-Word report.
+12 screenshots and 1 architecture diagram are available for the report. The
+screenshots were taken by the project owner from the running system and are not
+stored in the repository. Every item still has to be placed in the Word report.
 
-| # | Screenshot | Supports | Taken | In report |
-|---|---|---|---|---|
-| S1 | Grafana dashboard "Task Management API — Yunus Emre Kiraz" with the 4 panels showing data | 4.3, 4.5, 6.2 | ✅ | ⬜ |
-| S2 | Prometheus *Targets* page, `app:8000` UP | 4.2 | ✅ | ⬜ |
-| S3 | Prometheus *Alerts* page, alert firing | 4.4 | ✅ | ⬜ |
-| S4 | Swagger UI (`/docs`) of the API | 1.1, 1.2 | ✅ | ⬜ |
-| S5 | Grafana Explore (Loki): filter by level `ERROR` | 5.3, 6.3 | ✅ | ⬜ |
-| S6 | Grafana Explore (Loki): text search | 5.2 | ✅ | ⬜ |
-| S7 | Grafana Explore (Loki): all three log levels together | 5.1, 5.3 | ✅ | ⬜ |
-| S8 | GitHub Actions run 50399314358: CI/CD pipeline overview (Build → Test → Package) | 3.1, 3.3, 6.x | ✅ | ⬜ |
-| S9 | GitHub Actions run 50399314358: Test job, 91 automated tests passed | 1.5, 3.1 | ✅ | ⬜ |
-| S10 | GitHub Actions run 50399314358: Package job, Docker image build and smoke test | 2.1, 3.1 | ✅ | ⬜ |
-| S11 | GitHub Actions run 50399314358: push to GitHub Container Registry | 3.2 | ✅ | ⬜ |
+| # | File | Screenshot | Supports | Taken | In report |
+|---|---|---|---|---|---|
+| 01 | `01_CICD_Pipeline.png` | GitHub Actions run 50399314358: CI/CD pipeline overview (Build → Test → Package) | 3.1, 3.3, 6.x | ✅ | ⬜ |
+| 02 | `02_Automated_Tests.png` | GitHub Actions run 50399314358: Test job, 91 automated tests passed | 1.5, 3.1 | ✅ | ⬜ |
+| 03 | `03_Docker_Package.png` | GitHub Actions run 50399314358: Package job, Docker image build and smoke test | 2.1, 3.1 | ✅ | ⬜ |
+| 04 | `04_GHCR_Push.png` | GitHub Actions run 50399314358: push to GitHub Container Registry | 3.2 | ✅ | ⬜ |
+| 05 | `05_Prometheus_Alerts.png` | Prometheus *Alerts* page, alert firing | 4.4 | ✅ | ⬜ |
+| 06 | `06_Grafana_Dashboard.png` | Grafana dashboard "Task Management API — Yunus Emre Kiraz" with the 4 panels showing data | 4.3, 4.5, 6.2 | ✅ | ⬜ |
+| 07 | `07_Prometheus_Targets.png` | Prometheus *Targets* page, `app:8000` UP | 4.2 | ✅ | ⬜ |
+| 08 | `08_Swagger_API.png` | Swagger UI (`/docs`) of the API | 1.1, 1.2 | ✅ | ⬜ |
+| 09 | `09_Alert_Resolved.png` | Prometheus *Alerts* page after recovery: alert resolved | 4.4 | ✅ | ⬜ |
+| 10 | `10_Loki_Error_Logs.png` | Grafana Explore (Loki): filter by level `ERROR` | 5.3, 6.3 | ✅ | ⬜ |
+| 11 | `11_Loki_Text_Search.png` | Grafana Explore (Loki): text search | 5.2 | ✅ | ⬜ |
+| 12 | `12_Loki_All_Logs.png` | Grafana Explore (Loki): all three log levels together | 5.1, 5.3 | ✅ | ⬜ |
+| D1 | `docs/diagrams/architecture.png` | Architecture diagram, compact version for the report (2910 × 2967 px) | 7.1 | ✅ | ⬜ |
 
 ## Verification log
 
@@ -135,3 +137,5 @@ Word report.
 | 2026-12-19 | 1.7, 8.3 | Clean `git clone` of `main` (`0b2adf6`) into a new temporary folder: 38 files, no `.env`/PDF/DOCX, LF line endings. README steps followed: new venv + `pip install -r requirements-dev.txt` + `pip check` + `python -m pytest -v` = 91 passed; `cp .env.example .env` with a random Grafana password; `docker compose up -d --build` → all five services up, app healthy. Isolation from the running main stack (temporary, outside the repository): project name `esof401-cleanclone`, an override file with other host ports (18000, 19090, 13000, 22201/udp), another app image name and the matching GELF address. Prometheus target up, both rules loaded, Grafana data sources healthy, dashboard provisioned. README traffic command (`--base-url http://127.0.0.1:18000`): 1090 requests, 0 unexpected; Prometheus counters equal to the script summary; Loki ERROR 101 / WARNING 166 / INFO 1639 as expected; `TaskApiHighServerErrorRate` firing; all 4 panels with data; the main stack received no data from the clone. *Run with Docker*: `docker build --no-cache` (8 s), container healthy, the README curl checks gave 200/201/200, logs valid JSON, `docker stop` clean. GHCR image (`0b2adf6`) healthy. *Run locally*: uvicorn served `/health` and `/docs`. README curl examples fail in Windows PowerShell 5.1, so PowerShell equivalents were added and run successfully. |
 | 2026-12-19 | 4.x, 5.x, 6.x (main stack) | 91 tests passed. 90 s of traffic (`--seed 12`): 637 requests, 0 unexpected; Prometheus target up, `TaskApiHighServerErrorRate` firing, all 4 panels with data, Grafana data sources healthy; Loki ERROR 60 / WARNING 104 / INFO 989, equal to the numbers expected from the script summary. Existing volumes and `.env` unchanged. |
 | 2026-12-19 | 3.3, 8.6 | Reported by the project owner: screenshots of pipeline run 50399314358 taken and checked by hand (pipeline overview, 91 automated tests, Docker package job, GHCR push). |
+| 2026-12-19 | 7.1 | Reported by the project owner: the Mermaid diagram in `docs/ARCHITECTURE.md` renders without errors on GitHub. A compact version for the report was drawn as SVG with the same components and connections (`docs/diagrams/architecture.svg`, well-formed XML) and rendered to PNG at 3× scale with headless Microsoft Edge (2910 × 2967 px, about 460 dpi at 16 cm width); the PNG was inspected visually. |
+| 2026-12-19 | 4.4, 8.6 | Reported by the project owner: screenshot `09_Alert_Resolved.png` of the resolved alert added; 12 screenshots in total. |

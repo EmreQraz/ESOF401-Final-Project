@@ -353,6 +353,7 @@ monitoring/grafana/     Grafana provisioning (data sources, dashboard provider) 
 monitoring/loki/        Loki configuration
 monitoring/alloy/       Alloy configuration (log collection pipeline)
 docs/ARCHITECTURE.md    Architecture diagram, data flows, ports and configuration files
+docs/diagrams/          Compact architecture diagram (SVG source, high-resolution PNG)
 docs/CHECKLIST.md       Assignment compliance checklist with verification log
 docs/LESSONS_LEARNED.md Problems met during the project and their solutions
 .github/workflows/      CI/CD pipeline

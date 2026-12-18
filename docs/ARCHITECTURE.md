@@ -11,6 +11,10 @@ not part of this project, so there is no trace flow.
 | Monitoring | Prometheus and Grafana |
 | Logging (bonus) | Grafana Loki, with Grafana Alloy as the log collector |
 
+A compact version of the same diagram for documents and printing is in
+[`docs/diagrams/architecture.svg`](diagrams/architecture.svg) (source) and
+[`docs/diagrams/architecture.png`](diagrams/architecture.png) (high resolution).
+
 ```mermaid
 flowchart LR
     dev["Developer"]

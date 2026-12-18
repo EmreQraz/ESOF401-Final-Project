@@ -1,0 +1,128 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="970" height="989" viewBox="0 0 970 989" font-family="Segoe UI, Arial, Helvetica, sans-serif">
+<defs>
+<marker id="mb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1d4ed8"/></marker>
+<marker id="mo" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#c2410c"/></marker>
+<marker id="mg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#047857"/></marker>
+<marker id="mk" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#475569"/></marker>
+</defs>
+<rect width="970" height="989" fill="#ffffff"/>
+<text x="485.0" y="32" font-size="20" font-weight="bold" fill="#0f172a" text-anchor="middle">Task Management API — architecture (Yunus Emre Kiraz)</text>
+<rect x="200" y="60" width="755" height="265" rx="14" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.6"/>
+<text x="216" y="84" font-size="15" font-weight="bold" fill="#475569" text-anchor="start">GitHub</text>
+<rect x="230" y="193" width="715" height="122" rx="12" fill="#eff6ff" stroke="#93c5fd" stroke-width="1.6"/>
+<text x="351.5" y="214" font-size="13.5" font-weight="bold" fill="#1d4ed8" text-anchor="start">GitHub Actions · .github/workflows/ci.yml</text>
+<rect x="30" y="95" width="150" height="70" rx="10" fill="#ffffff" stroke="#334155" stroke-width="1.6"/>
+<rect x="30" y="95" width="150" height="6" rx="3" fill="#1d4ed8"/>
+<text x="105.0" y="125" font-size="17" font-weight="bold" fill="#0f172a" text-anchor="middle">Developer</text>
+<text x="105.0" y="147" font-size="13.5" font-weight="normal" fill="#475569" text-anchor="middle">commits code</text>
+<rect x="245" y="95" width="185" height="70" rx="10" fill="#ffffff" stroke="#334155" stroke-width="1.6"/>
+<rect x="245" y="95" width="185" height="6" rx="3" fill="#1d4ed8"/>
+<text x="337.5" y="125" font-size="17" font-weight="bold" fill="#0f172a" text-anchor="middle">Repository</text>
+<text x="337.5" y="147" font-size="13.5" font-weight="normal" fill="#475569" text-anchor="middle">public, main branch</text>
+<rect x="755" y="95" width="185" height="70" rx="10" fill="#ffffff" stroke="#334155" stroke-width="1.6"/>
+<rect x="755" y="95" width="185" height="6" rx="3" fill="#1d4ed8"/>
+<text x="847.5" y="125" font-size="17" font-weight="bold" fill="#0f172a" text-anchor="middle">GHCR</text>
+<text x="847.5" y="147" font-size="13.5" font-weight="normal" fill="#475569" text-anchor="middle">image: latest, sha-&lt;commit&gt;</text>
+<rect x="245" y="225" width="185" height="80" rx="10" fill="#ffffff" stroke="#334155" stroke-width="1.6"/>
+<rect x="245" y="225" width="185" height="6" rx="3" fill="#1d4ed8"/>
+<text x="337.5" y="255" font-size="17" font-weight="bold" fill="#0f172a" text-anchor="middle">1. Build</text>
+<text x="337.5" y="277" font-size="13.5" font-weight="normal" fill="#475569" text-anchor="middle">install, pip check,</text>
+<text x="337.5" y="296" font-size="13.5" font-weight="normal" fill="#475569" text-anchor="middle">compile, import</text>
+<rect x="500" y="225" width="185" height="80" rx="10" fill="#ffffff" stroke="#334155" stroke-width="1.6"/>
+<rect x="500" y="225" width="185" height="6" rx="3" fill="#1d4ed8"/>
+<text x="592.5" y="255" font-size="17" font-weight="bold" fill="#0f172a" text-anchor="middle">2. Test</text>
+<text x="592.5" y="277" font-size="13.5" font-weight="normal" fill="#475569" text-anchor="middle">pytest (91 tests)</text>
+<rect x="755" y="225" width="185" height="80" rx="10" fill="#ffffff" stroke="#334155" stroke-width="1.6"/>
+<rect x="755" y="225" width="185" height="6" rx="3" fill="#1d4ed8"/>
+<text x="847.5" y="255" font-size="17" font-weight="bold" fill="#0f172a" text-anchor="middle">3. Package</text>
+<text x="847.5" y="277" font-size="13.5" font-weight="normal" fill="#475569" text-anchor="middle">docker build,</text>
+<text x="847.5" y="296" font-size="13.5" font-weight="normal" fill="#475569" text-anchor="middle">smoke test</text>
+<rect x="15" y="350" width="940" height="467" rx="14" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.6"/>
+<text x="31" y="803" font-size="15" font-weight="bold" fill="#475569" text-anchor="start">Local machine · docker compose up -d --build</text>
+<rect x="232" y="463" width="716" height="318" rx="12" fill="#ffffff" stroke="#64748b" stroke-width="1.4" stroke-dasharray="7 5"/>
+<text x="940" y="772" font-size="12.5" font-weight="normal" fill="#475569" text-anchor="end" font-style="italic">Compose network (no Docker socket mounted)</text>
+<rect x="245" y="380" width="695" height="46" rx="10" fill="#ffffff" stroke="#475569" stroke-width="1.6"/>
+<text x="592.5" y="409" font-size="15" font-weight="bold" fill="#0f172a" text-anchor="middle">Browser · curl · scripts/generate_traffic.py</text>
+<rect x="245" y="495" width="185" height="100" rx="10" fill="#ffffff" stroke="#334155" stroke-width="1.6"/>
+<rect x="245" y="495" width="185" height="6" rx="3" fill="#0f172a"/>
+<text x="337.5" y="525" font-size="17" font-weight="bold" fill="#0f172a" text-anchor="middle">app</text>
+<text x="337.5" y="547" font-size="13.5" font-weight="normal" fill="#475569" text-anchor="middle">FastAPI Task API</text>
+<text x="337.5" y="566" font-size="13.5" font-weight="normal" fill="#475569" text-anchor="middle">/tasks · /health · /metrics</text>
+<rect x="500" y="495" width="185" height="100" rx="10" fill="#ffffff" stroke="#334155" stroke-width="1.6"/>
+<rect x="500" y="495" width="185" height="6" rx="3" fill="#c2410c"/>
+<text x="592.5" y="525" font-size="17" font-weight="bold" fill="#0f172a" text-anchor="middle">prometheus</text>
+<text x="592.5" y="547" font-size="13.5" font-weight="normal" fill="#475569" text-anchor="middle">pulls /metrics every 15 s</text>
+<text x="592.5" y="566" font-size="13.5" font-weight="normal" fill="#475569" text-anchor="middle">alert rules</text>
+<path d="M512,575 v10 a8.0,4 0 0 0 16,0 v-10" fill="#e2e8f0" stroke="#64748b" stroke-width="1.4"/>
+<ellipse cx="520.0" cy="575" rx="8.0" ry="4" fill="#f8fafc" stroke="#64748b" stroke-width="1.4"/>
+<text x="534" y="585" font-size="12.5" font-weight="normal" fill="#475569" text-anchor="start" font-style="italic">prometheus-data</text>
+<rect x="755" y="495" width="185" height="100" rx="10" fill="#ffffff" stroke="#334155" stroke-width="1.6"/>
+<rect x="755" y="495" width="185" height="6" rx="3" fill="#c2410c"/>
+<text x="847.5" y="525" font-size="17" font-weight="bold" fill="#0f172a" text-anchor="middle">grafana</text>
+<text x="847.5" y="547" font-size="13.5" font-weight="normal" fill="#475569" text-anchor="middle">dashboard · Explore</text>
+<path d="M767,575 v10 a8.0,4 0 0 0 16,0 v-10" fill="#e2e8f0" stroke="#64748b" stroke-width="1.4"/>
+<ellipse cx="775.0" cy="575" rx="8.0" ry="4" fill="#f8fafc" stroke="#64748b" stroke-width="1.4"/>
+<text x="789" y="585" font-size="12.5" font-weight="normal" fill="#475569" text-anchor="start" font-style="italic">grafana-data</text>
+<rect x="30" y="655" width="150" height="100" rx="10" fill="#ffffff" stroke="#334155" stroke-width="1.6"/>
+<rect x="30" y="655" width="150" height="6" rx="3" fill="#047857"/>
+<text x="105.0" y="685" font-size="17" font-weight="bold" fill="#0f172a" text-anchor="middle">Docker Engine</text>
+<text x="105.0" y="707" font-size="13.5" font-weight="normal" fill="#475569" text-anchor="middle">gelf logging</text>
+<text x="105.0" y="726" font-size="13.5" font-weight="normal" fill="#475569" text-anchor="middle">driver</text>
+<rect x="500" y="655" width="185" height="100" rx="10" fill="#ffffff" stroke="#334155" stroke-width="1.6"/>
+<rect x="500" y="655" width="185" height="6" rx="3" fill="#047857"/>
+<text x="592.5" y="685" font-size="17" font-weight="bold" fill="#0f172a" text-anchor="middle">alloy</text>
+<text x="592.5" y="707" font-size="13.5" font-weight="normal" fill="#475569" text-anchor="middle">GELF receiver,</text>
+<text x="592.5" y="726" font-size="13.5" font-weight="normal" fill="#475569" text-anchor="middle">keeps tag task-api</text>
+<rect x="755" y="655" width="185" height="100" rx="10" fill="#ffffff" stroke="#334155" stroke-width="1.6"/>
+<rect x="755" y="655" width="185" height="6" rx="3" fill="#047857"/>
+<text x="847.5" y="685" font-size="17" font-weight="bold" fill="#0f172a" text-anchor="middle">loki</text>
+<text x="847.5" y="707" font-size="13.5" font-weight="normal" fill="#475569" text-anchor="middle">log storage,</text>
+<text x="847.5" y="726" font-size="13.5" font-weight="normal" fill="#475569" text-anchor="middle">no published port</text>
+<path d="M767,735 v10 a8.0,4 0 0 0 16,0 v-10" fill="#e2e8f0" stroke="#64748b" stroke-width="1.4"/>
+<ellipse cx="775.0" cy="735" rx="8.0" ry="4" fill="#f8fafc" stroke="#64748b" stroke-width="1.4"/>
+<text x="789" y="745" font-size="12.5" font-weight="normal" fill="#475569" text-anchor="start" font-style="italic">loki-data</text>
+<path d="M180,122.0 L245,122.0" fill="none" stroke="#1d4ed8" stroke-width="2.2" marker-end="url(#mb)"/>
+<text x="212.5" y="114.0" font-size="12.5" font-weight="normal" fill="#1d4ed8" text-anchor="middle" stroke="#ffffff" stroke-width="5" stroke-linejoin="round" paint-order="stroke">git push</text>
+<path d="M337.5,165 L337.5,225" fill="none" stroke="#1d4ed8" stroke-width="2.2" marker-end="url(#mb)"/>
+<text x="345.5" y="180" font-size="12.5" font-weight="normal" fill="#1d4ed8" text-anchor="start" stroke="#ffffff" stroke-width="5" stroke-linejoin="round" paint-order="stroke">push / PR to main</text>
+<path d="M430,265.0 L500,265.0" fill="none" stroke="#1d4ed8" stroke-width="2.2" marker-end="url(#mb)"/>
+<path d="M685,265.0 L755,265.0" fill="none" stroke="#1d4ed8" stroke-width="2.2" marker-end="url(#mb)"/>
+<path d="M847.5,225 L847.5,165" fill="none" stroke="#1d4ed8" stroke-width="2.2" marker-end="url(#mb)"/>
+<text x="833.5" y="184" font-size="12.5" font-weight="normal" fill="#1d4ed8" text-anchor="end" stroke="#ffffff" stroke-width="5" stroke-linejoin="round" paint-order="stroke">docker push (main only)</text>
+<path d="M245,144.0 L213,144.0 L213,545.0 L245,545.0" fill="none" stroke="#1d4ed8" stroke-width="2" stroke-dasharray="7 5" marker-end="url(#mb)"/>
+<text x="206" y="472.5" font-size="12.5" font-weight="normal" fill="#1d4ed8" text-anchor="middle" transform="rotate(-90 206 472.5)" stroke="#ffffff" stroke-width="5" stroke-linejoin="round" paint-order="stroke">git clone · Dockerfile built locally</text>
+<path d="M337.5,426 L337.5,495" fill="none" stroke="#475569" stroke-width="2.2" marker-end="url(#mk)"/>
+<text x="344.5" y="445" font-size="12.5" font-weight="normal" fill="#475569" text-anchor="start" stroke="#ffffff" stroke-width="5" stroke-linejoin="round" paint-order="stroke">127.0.0.1:8000</text>
+<path d="M592.5,426 L592.5,495" fill="none" stroke="#475569" stroke-width="2.2" marker-end="url(#mk)"/>
+<text x="599.5" y="445" font-size="12.5" font-weight="normal" fill="#475569" text-anchor="start" stroke="#ffffff" stroke-width="5" stroke-linejoin="round" paint-order="stroke">127.0.0.1:9090</text>
+<path d="M847.5,426 L847.5,495" fill="none" stroke="#475569" stroke-width="2.2" marker-end="url(#mk)"/>
+<text x="854.5" y="445" font-size="12.5" font-weight="normal" fill="#475569" text-anchor="start" stroke="#ffffff" stroke-width="5" stroke-linejoin="round" paint-order="stroke">127.0.0.1:3000</text>
+<path d="M430,533 L500,533" fill="none" stroke="#c2410c" stroke-width="2.2" marker-end="url(#mo)"/>
+<text x="465.0" y="525" font-size="12.5" font-weight="normal" fill="#c2410c" text-anchor="middle" stroke="#ffffff" stroke-width="5" stroke-linejoin="round" paint-order="stroke">scrape</text>
+<path d="M685,533 L755,533" fill="none" stroke="#c2410c" stroke-width="2.2" marker-end="url(#mo)"/>
+<text x="720.0" y="525" font-size="12.5" font-weight="normal" fill="#c2410c" text-anchor="middle" stroke="#ffffff" stroke-width="5" stroke-linejoin="round" paint-order="stroke">PromQL</text>
+<path d="M337.5,595 L337.5,625.0 L105.0,625.0 L105.0,655" fill="none" stroke="#047857" stroke-width="2.2" marker-end="url(#mg)"/>
+<text x="345.5" y="615" font-size="12.5" font-weight="normal" fill="#047857" text-anchor="start" stroke="#ffffff" stroke-width="5" stroke-linejoin="round" paint-order="stroke">stdout: JSON log lines</text>
+<path d="M180,705.0 L500,705.0" fill="none" stroke="#047857" stroke-width="2.2" marker-end="url(#mg)"/>
+<text x="350.0" y="696.0" font-size="12.5" font-weight="normal" fill="#047857" text-anchor="middle" stroke="#ffffff" stroke-width="5" stroke-linejoin="round" paint-order="stroke">GELF over UDP</text>
+<text x="350.0" y="725.0" font-size="12.5" font-weight="normal" fill="#047857" text-anchor="middle" stroke="#ffffff" stroke-width="5" stroke-linejoin="round" paint-order="stroke">127.0.0.1:12201</text>
+<path d="M685,705.0 L755,705.0" fill="none" stroke="#047857" stroke-width="2.2" marker-end="url(#mg)"/>
+<text x="720.0" y="696.0" font-size="12.5" font-weight="normal" fill="#047857" text-anchor="middle" stroke="#ffffff" stroke-width="5" stroke-linejoin="round" paint-order="stroke">HTTP</text>
+<text x="720.0" y="725.0" font-size="12.5" font-weight="normal" fill="#047857" text-anchor="middle" stroke="#ffffff" stroke-width="5" stroke-linejoin="round" paint-order="stroke">push</text>
+<path d="M887.5,655 L887.5,595" fill="none" stroke="#047857" stroke-width="2.2" marker-end="url(#mg)"/>
+<text x="895.5" y="630.0" font-size="12.5" font-weight="normal" fill="#047857" text-anchor="start" stroke="#ffffff" stroke-width="5" stroke-linejoin="round" paint-order="stroke">LogQL</text>
+<line x1="30" y1="842" x2="70" y2="842" stroke="#1d4ed8" stroke-width="2.6"/>
+<text x="82" y="847" font-size="13.5" font-weight="normal" fill="#0f172a" text-anchor="start">Code: git push → Build → Test → Package; the image is pushed to GHCR for pushes to main</text>
+<line x1="30" y1="866" x2="70" y2="866" stroke="#1d4ed8" stroke-width="2.6" stroke-dasharray="7 5"/>
+<text x="82" y="871" font-size="13.5" font-weight="normal" fill="#0f172a" text-anchor="start">Local deployment: Compose builds the same Dockerfile from a clone of the repository</text>
+<line x1="30" y1="890" x2="70" y2="890" stroke="#c2410c" stroke-width="2.6"/>
+<text x="82" y="895" font-size="13.5" font-weight="normal" fill="#0f172a" text-anchor="start">Metrics: Prometheus pulls app:8000/metrics every 15 s and evaluates alert rules; Grafana uses PromQL</text>
+<line x1="30" y1="914" x2="70" y2="914" stroke="#047857" stroke-width="2.6"/>
+<text x="82" y="919" font-size="13.5" font-weight="normal" fill="#0f172a" text-anchor="start">Logs: stdout → Docker gelf driver → Alloy (filters tag task-api) → Loki; Grafana uses LogQL</text>
+<line x1="30" y1="938" x2="70" y2="938" stroke="#475569" stroke-width="2.6"/>
+<text x="82" y="943" font-size="13.5" font-weight="normal" fill="#0f172a" text-anchor="start">Requests from this computer only: every published port is bound to 127.0.0.1</text>
+<path d="M42,954 v10 a8.0,4 0 0 0 16,0 v-10" fill="#e2e8f0" stroke="#64748b" stroke-width="1.4"/>
+<ellipse cx="50.0" cy="954" rx="8.0" ry="4" fill="#f8fafc" stroke="#64748b" stroke-width="1.4"/>
+<text x="82" y="967" font-size="13.5" font-weight="normal" fill="#0f172a" text-anchor="start">Named Docker volume: data kept across restarts and re-created containers</text>
+</svg>

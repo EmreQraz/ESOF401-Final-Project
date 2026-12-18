@@ -7,8 +7,9 @@ packaged, deployed and observed with widely used free tools.
 - **Packaging:** Docker and Docker Compose
 - **CI/CD:** GitHub Actions (build → test → package), image published to GitHub Container Registry
 - **Monitoring:** Prometheus (metrics and alert rules) and Grafana (dashboard)
+- **Logs:** Grafana Alloy (collection) and Grafana Loki (storage and search)
 
-## Quick start: application + Prometheus + Grafana
+## Quick start: application + monitoring + logs
 
 Requirements: Docker Engine with Docker Compose v2 (Docker Desktop on Windows/macOS).
 
@@ -24,8 +25,9 @@ docker compose ps             # app shows "(healthy)" after a few seconds
 | Task API | http://localhost:8000 | API docs at `/docs`, metrics at `/metrics` |
 | Prometheus | http://localhost:9090 | Scrape target status at *Status → Targets*, alerts at *Alerts* |
 | Grafana | http://localhost:3000/d/task-api | Log in with `GRAFANA_ADMIN_USER` / `GRAFANA_ADMIN_PASSWORD` from `.env` |
+| Logs | http://localhost:3000/explore | Grafana *Explore* with the *Loki* data source (Loki itself has no published port) |
 
-All ports are published on `127.0.0.1` only. Stop the stack with
+All ports are published on `127.0.0.1` only (Alloy's log input `12201/udp` included). Stop the stack with
 `docker compose stop` (keeps containers) or `docker compose down` (removes
 containers, keeps the data volumes).
 
@@ -171,7 +173,8 @@ HTTP methods as `other`.
 
 ## Monitoring (Prometheus and Grafana)
 
-`docker-compose.yml` starts three services: `app`, `prometheus` and `grafana`.
+`docker-compose.yml` starts five services: `app`, `prometheus`, `grafana`,
+and for logs `loki` and `alloy` (see [Logs](#logs-loki-and-alloy)).
 
 - **Prometheus** (`prom/prometheus:v3.17.0`) scrapes `http://app:8000/metrics`
   every 15 seconds (`monitoring/prometheus/prometheus.yml`). Inside the Compose
@@ -201,6 +204,51 @@ HTTP methods as `other`.
   containers.
 - **Grafana password**: read from `.env` (ignored by Git). Grafana stores it on
   its first start; to change it later use Grafana's user settings.
+
+## Logs (Loki and Alloy)
+
+The application's JSON log lines are collected by **Grafana Alloy**
+(`grafana/alloy:v1.23.0`), stored in **Grafana Loki** (`grafana/loki:3.7.11`)
+and searched in Grafana (*Explore* → data source *Loki*).
+
+```
+app (stdout) ──Docker GELF logging driver, UDP 127.0.0.1:12201──▶ Alloy ──HTTP──▶ Loki ◀── Grafana
+```
+
+- **No Docker socket access.** The `gelf` logging driver is enabled only for
+  the `app` service; the Docker engine itself sends the application's stdout
+  lines to Alloy. Alloy runs as the unprivileged `alloy` user with all Linux
+  capabilities dropped, has no host directories mounted, and keeps only
+  messages tagged `task-api` (`monitoring/alloy/config.alloy`).
+- **Labels** (kept few on purpose): `service_name="task-api"` and `level`
+  (`INFO`, `WARNING`, `ERROR`, read from the JSON line). Other fields such as
+  `route`, `status_code` or `task_id` are read at query time with `| json`.
+- **Storage:** Loki keeps logs for 7 days in the `loki-data` volume
+  (`monitoring/loki/loki-config.yml`). Loki has no published port; only
+  Grafana and Alloy reach it inside the Compose network.
+- **Trade-off:** GELF uses UDP, so log lines written while Alloy is not running
+  are not stored in Loki. They are still available with
+  `docker compose logs app`, because Docker keeps a local copy.
+- On Linux, the logging driver reaches Alloy through the published port
+  `127.0.0.1:12201/udp` in the same way as on Docker Desktop.
+
+Example LogQL queries (Grafana → *Explore* → *Loki* → *Code*):
+
+| Purpose | LogQL |
+|---|---|
+| All application logs | `{service_name="task-api"}` |
+| Only errors | `{service_name="task-api", level="ERROR"}` |
+| Only warnings | `{service_name="task-api", level="WARNING"}` |
+| Only info | `{service_name="task-api", level="INFO"}` |
+| Warnings and errors | `{service_name="task-api", level=~"WARNING\|ERROR"}` |
+| Text search | `{service_name="task-api"} \|= "Task limit reached"` |
+| Case-insensitive search | `{service_name="task-api"} \|~ "(?i)not found"` |
+| JSON field filter | `{service_name="task-api"} \| json \| status_code >= 400` |
+| Requests slower than 1 ms | `{service_name="task-api"} \| json \| message="Request completed" \| duration_ms > 1` |
+| Log lines per level (graph) | `sum by (level) (count_over_time({service_name="task-api"}[1m]))` |
+
+In the *Builder* mode the same filters are available as drop-downs: choose
+the label `level` and the value `ERROR`, or add a *Line contains* filter.
 
 ## Generating traffic
 
@@ -280,11 +328,13 @@ app/                    Application code
 tests/                  Automated tests (pytest)
 scripts/                Traffic generator (generate_traffic.py)
 monitoring/prometheus/  Prometheus configuration and alert rules
-monitoring/grafana/     Grafana provisioning (data source, dashboard provider) and dashboard JSON
+monitoring/grafana/     Grafana provisioning (data sources, dashboard provider) and dashboard JSON
+monitoring/loki/        Loki configuration
+monitoring/alloy/       Alloy configuration (log collection pipeline)
 docs/CHECKLIST.md       Assignment compliance checklist with verification log
 docs/LESSONS_LEARNED.md Problems met during the project and their solutions
 .github/workflows/      CI/CD pipeline
 Dockerfile              Container image definition
-docker-compose.yml      Application + Prometheus + Grafana
+docker-compose.yml      Application + Prometheus + Grafana + Loki + Alloy
 .env.example            Template for the local .env file (Grafana login, app settings)
 ```

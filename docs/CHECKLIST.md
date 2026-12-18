@@ -31,8 +31,8 @@ Legend: ⬜ not started · 🟡 in progress · ✅ verified
 | # | Requirement | Evidence / file | Status |
 |---|---|---|---|
 | 2.1 | `Dockerfile` for the application (pinned slim base, runtime dependencies only, non-root user, HEALTHCHECK, exec-form CMD, single worker) | `Dockerfile`, `.dockerignore` | ✅ |
-| 2.2 | `docker-compose.yml` starts the application **and** the other tools together | `docker-compose.yml` (app, prometheus, grafana) | ✅ |
-| 2.3 | Docker images pinned to specific versions | `python:3.13.18-slim-trixie`, `prom/prometheus:v3.17.0`, `grafana/grafana:13.4.0` | ✅ |
+| 2.2 | `docker-compose.yml` starts the application **and** the other tools together | `docker-compose.yml` (app, prometheus, grafana, loki, alloy) | ✅ |
+| 2.3 | Docker images pinned to specific versions | `python:3.13.18-slim-trixie`, `prom/prometheus:v3.17.0`, `grafana/grafana:13.4.0`, `grafana/loki:3.7.11`, `grafana/alloy:v1.23.0` | ✅ |
 
 ## 3. Deployment – GitHub Actions (15 pts)
 
@@ -56,9 +56,9 @@ Legend: ⬜ not started · 🟡 in progress · ✅ verified
 
 | # | Requirement | Evidence / file | Status |
 |---|---|---|---|
-| 5.1 | Application logs shipped to Loki | `monitoring/loki/`, `monitoring/alloy/` | ⬜ |
-| 5.2 | A log search shown in Grafana | Screenshot | ⬜ |
-| 5.3 | A filter by log level shown in Grafana | Screenshot | ⬜ |
+| 5.1 | Application logs shipped to Loki | `monitoring/loki/loki-config.yml`, `monitoring/alloy/config.alloy` (Docker GELF driver → Alloy → Loki, no Docker socket) | ✅ |
+| 5.2 | A log search shown in Grafana | Text search verified through Grafana's Loki data source; Explore screenshot taken | ✅ |
+| 5.3 | A filter by log level shown in Grafana | `level` label (INFO, WARNING, ERROR) verified; ERROR filter screenshot taken | ✅ |
 
 ## 6. End-to-end demonstration (15 pts)
 
@@ -66,7 +66,7 @@ Legend: ⬜ not started · 🟡 in progress · ✅ verified
 |---|---|---|---|
 | 6.1 | Traffic generator (normal requests and some errors) | `scripts/generate_traffic.py` (standard library only; 200/201/204, 404, 422, controlled 503) | ✅ |
 | 6.2 | Metrics appear on the dashboard after traffic | Main stack: all 4 panel queries returned data through Grafana's API after real traffic; dashboard screenshot taken | ✅ |
-| 6.3 | Error logs visible (Loki if bonus is done) | Screenshot | ⬜ |
+| 6.3 | Error logs visible (Loki if bonus is done) | `{service_name="task-api", level="ERROR"}` returned all 76 error lines; screenshot taken | ✅ |
 
 ## 7. Documentation (15 + 5 pts)
 
@@ -87,7 +87,7 @@ Legend: ⬜ not started · 🟡 in progress · ✅ verified
 | 8.3 | System starts from a clean clone by following the README | Clean-clone test | ⬜ |
 | 8.4 | Word report, 10–15 pages, named `Name_Surname_StudentID_ESOF401_Final.docx`, name and ID on cover | Report (not in repository) | ⬜ |
 | 8.5 | Repository is public | GitHub (anonymous HTTP 200) | ✅ |
-| 8.6 | Real screenshots of pipeline, dashboard and logs | Taken: Grafana dashboard, Prometheus targets, alerts, Swagger UI; pending: pipeline, logs | 🟡 |
+| 8.6 | Real screenshots of pipeline, dashboard and logs | Taken: Grafana dashboard, Prometheus targets, alerts, Swagger UI, Loki logs (ERROR filter, text search, all levels); pending: pipeline | 🟡 |
 
 ## Verification log
 
@@ -107,3 +107,6 @@ Legend: ⬜ not started · 🟡 in progress · ✅ verified
 | 2026-12-18 | Stage 8 publication | Commit `57778b3` pushed normally; pipeline run 50387085840: Build 10/10, Test 8/8, Package 10/10 steps succeeded; `ghcr.io/emreqraz/esof401-final-project:latest` revision label = `57778b35b6bd…`. |
 | 2026-12-19 | 6.1, 6.2, 4.4 | `scripts/generate_traffic.py`: compiles, imports only standard-library modules, ASCII-only output; `--rate 0` rejected (exit 2); API not running reported (exit 1). Main stack (`docker compose up -d --build` with the user's `.env`, `MAX_TASKS=100`): default run with `--seed 42` = 1089 requests in 180 s (200×432, 201×189, 204×189, 404×86, 422×91, 503×102), 0 unexpected, exit 0. Prometheus totals after two runs (1319 requests) matched the sum of both script summaries for every status code. `tasks_stored` went 0 → 100 during overload → 0 after cleanup. `TaskApiHighServerErrorRate`: pending at 5xx ratio 12.4 %, firing about 45 s later. All 4 dashboard panel queries returned data through Grafana's API. Linux check in `python:3.13.18-slim-trixie` on the Compose network: 431 requests, 0 unexpected, exit 0; SIGINT during the overload phase still deleted all created tasks (`tasks_stored` = 0). |
 | 2026-12-19 | 4.4, 4.5, 6.2, 8.6 | Reported by the project owner: screenshots taken of the Grafana dashboard, Prometheus targets page, Swagger UI (`/docs`) and Prometheus alerts; `TaskApiDown` checked by hand through the pending, firing and inactive states. |
+| 2026-12-19 | Stage 9 publication | Commit `00425ea` pushed normally; pipeline run 50395661267: Build 10/10, Test 8/8, Package 10/10 steps succeeded; GHCR `latest` revision = `00425eaf654e…`. |
+| 2026-12-19 | 2.2, 2.3, 5.1–5.3, 6.3 | `loki -verify-config` and `alloy validate` passed; `config.alloy` matches `alloy fmt`. Stack updated with `docker compose up -d --build` (existing volumes and Prometheus history kept: max total 2059 before and after). Alloy runs as uid 473 with all capabilities dropped and only its config file mounted; Loki runs as uid 10001 without a published port; no container mounts `docker.sock`; host listens only on 127.0.0.1 (8000, 9090, 3000, 12201/udp). Traffic run (`--seed 10`): 1088 requests (200×442, 201×187, 204×187, 404×102, 422×94, 503×76), 0 unexpected. Loki counts matched the expected numbers exactly: ERROR 76 (= 503), WARNING 196 (= 404 + 422), INFO 1669 (5 startup + 1088 request logs + 187 created + 202 updated + 187 deleted). Alloy metrics: 1943 GELF messages received, 1941 sent to Loki, 2 dropped as `not_task_api` (two test messages with another tag), 0 parsing errors, 0 write drops. Every README LogQL example returned results. After re-creating the Loki container the stored logs were still there and new logs kept arriving (51 requests → 51 request logs). Grafana: Prometheus and Loki data sources healthy, dashboard unchanged. 91 tests passed twice (10 new monitoring configuration tests; each of 4 deliberate config breakages in a temporary copy made exactly one test fail). |
+| 2026-12-19 | 5.2, 5.3, 6.3, 8.6 | Reported by the project owner: in Grafana Explore (Loki) the ERROR level filter, a text search and all three log levels together were checked by hand, and a screenshot of each was taken. |

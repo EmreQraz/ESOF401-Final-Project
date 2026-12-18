@@ -1,10 +1,12 @@
-# Starts the application together with Prometheus and Grafana.
+# Starts the application together with Prometheus, Grafana, Loki and Alloy.
 #
 #   cp .env.example .env      # then set your own Grafana password in .env
 #   docker compose up -d --build
 #
 # All ports are published on 127.0.0.1 only, so the services are reachable
-# from this computer but not from other machines on the network.
+# from this computer but not from other machines on the network. Loki has no
+# published port at all: only Grafana and Alloy reach it inside the Compose
+# network.
 
 name: esof401-task-api
 
@@ -17,6 +19,18 @@ services:
       LOG_LEVEL: ${LOG_LEVEL:-INFO}
     ports:
       - "127.0.0.1:8000:8000"
+    # Docker sends every line the application writes to stdout to Alloy
+    # (GELF format over UDP). The logging driver runs inside the Docker engine,
+    # not in a container, so it uses the port Alloy publishes on 127.0.0.1.
+    # "docker logs" keeps working thanks to Docker's local log cache.
+    logging:
+      driver: gelf
+      options:
+        gelf-address: "udp://127.0.0.1:12201"
+        tag: task-api
+    depends_on:
+      # Start Alloy first so that the first log lines are not lost.
+      - alloy
     restart: unless-stopped
     # The HEALTHCHECK is defined in the Dockerfile.
 
@@ -63,8 +77,41 @@ services:
       - "127.0.0.1:3000:3000"
     depends_on:
       - prometheus
+      - loki
+    restart: unless-stopped
+
+  loki:
+    image: grafana/loki:3.7.11
+    command: -config.file=/etc/loki/loki-config.yml
+    volumes:
+      - ./monitoring/loki/loki-config.yml:/etc/loki/loki-config.yml:ro
+      # Named volume: stored logs survive restarts and re-created containers.
+      - loki-data:/loki
+    # The image already runs as an unprivileged user (uid 10001).
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    restart: unless-stopped
+
+  alloy:
+    image: grafana/alloy:v1.23.0
+    # Run as the image's unprivileged "alloy" user instead of root.
+    user: "473:473"
+    command:
+      - run
+      - /etc/alloy/config.alloy
+      - --storage.path=/var/lib/alloy/data
+    volumes:
+      - ./monitoring/alloy/config.alloy:/etc/alloy/config.alloy:ro
+    ports:
+      # GELF log input from the Docker engine (see the app service), local only.
+      - "127.0.0.1:12201:12201/udp"
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    depends_on:
+      - loki
     restart: unless-stopped
 
 volumes:
   prometheus-data:
   grafana-data:
+  loki-data:

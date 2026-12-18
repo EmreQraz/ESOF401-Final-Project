@@ -1,0 +1,49 @@
+# Loki configuration: a single Loki process that stores logs on the local
+# filesystem (in the loki-data volume). Suitable for one machine, not for a
+# cluster.
+
+# One tenant only; no X-Scope-OrgID header is needed.
+auth_enabled: false
+
+server:
+  http_listen_port: 3100
+  log_level: warn
+
+common:
+  path_prefix: /loki
+  storage:
+    filesystem:
+      chunks_directory: /loki/chunks
+      rules_directory: /loki/rules
+  # Single instance: keep one copy of the data and the ring in memory.
+  replication_factor: 1
+  instance_addr: 127.0.0.1
+  ring:
+    kvstore:
+      store: inmemory
+
+# How the log index is stored. tsdb + schema v13 is the current recommended
+# combination; "from" only has to be a date before the first log line.
+schema_config:
+  configs:
+    - from: 2026-01-01
+      store: tsdb
+      object_store: filesystem
+      schema: v13
+      index:
+        prefix: index_
+        period: 24h
+
+limits_config:
+  # Logs older than 7 days are deleted (same as the Prometheus retention).
+  retention_period: 168h
+
+# The compactor applies the retention period.
+compactor:
+  working_directory: /loki/compactor
+  retention_enabled: true
+  delete_request_store: filesystem
+
+# Do not send anonymous usage statistics to Grafana Labs.
+analytics:
+  reporting_enabled: false

@@ -1,0 +1,71 @@
+// Grafana Alloy configuration: receives the Task Management API's log lines
+// and sends them to Loki.
+//
+// Docker's GELF logging driver (enabled only for the "app" service in
+// docker-compose.yml) sends every line the application writes to stdout to
+// this UDP listener. Alloy therefore needs no access to the Docker socket or
+// to log files on the host, and it never sees other containers' logs.
+
+loki.source.gelf "task_api" {
+	listen_address = "0.0.0.0:12201"
+	// Use the time at which Docker received the line from the application.
+	use_incoming_timestamp = true
+	forward_to             = [loki.process.task_api.receiver]
+}
+
+loki.process "task_api" {
+	// A GELF message is a JSON object; the application's own log line is in
+	// its "short_message" field and the Docker logging tag in "_tag".
+	stage.json {
+		expressions = {
+			app_line = "short_message",
+			tag      = "_tag",
+		}
+	}
+
+	// Keep only messages tagged "task-api" (the tag set in docker-compose.yml):
+	// the tag becomes a temporary label, every message with another tag (or no
+	// tag) is dropped, then the temporary label is removed again.
+	stage.labels {
+		values = {tag = ""}
+	}
+
+	stage.match {
+		selector            = "{tag!=\"task-api\"}"
+		action              = "drop"
+		drop_counter_reason = "not_task_api"
+	}
+
+	stage.label_drop {
+		values = ["tag"]
+	}
+
+	// Store the application's JSON line itself, not the GELF wrapper.
+	stage.output {
+		source = "app_line"
+	}
+
+	// Read the log level (INFO, WARNING, ERROR) from the application's JSON line
+	// and attach it as a label, so Grafana can filter by level quickly.
+	stage.json {
+		expressions = {level = ""}
+	}
+
+	stage.labels {
+		values = {level = ""}
+	}
+
+	// Fixed label that identifies the service in every query.
+	stage.static_labels {
+		values = {service_name = "task-api"}
+	}
+
+	forward_to = [loki.write.local.receiver]
+}
+
+loki.write "local" {
+	endpoint {
+		// "loki" is the Compose service name, reachable inside the Compose network.
+		url = "http://loki:3100/loki/api/v1/push"
+	}
+}

@@ -1,0 +1,13 @@
+# Grafana reads this file at startup and creates the Loki data source for
+# searching the application's logs (Explore → Loki).
+apiVersion: 1
+
+datasources:
+  - name: Loki
+    type: loki
+    # Fixed id, so queries and links can refer to this data source.
+    uid: loki
+    # The Grafana server sends the queries, so the Compose service name works.
+    access: proxy
+    url: http://loki:3100
+    editable: false

@@ -4,7 +4,7 @@ There are two groups of endpoints:
 
 * Business (CRUD) endpoints under /tasks - the actual features of the API.
   The assignment asks for 2-4 of these; this API has exactly 4.
-* Operational endpoints (/health, and later /metrics) - not features for end
+* Operational endpoints (/health, /metrics) - not features for end
   users, but used by Docker, CI and monitoring tools to check and observe the
   running service.
 """
@@ -14,6 +14,7 @@ import time
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, Path, Request, Response, status
+from prometheus_client import CONTENT_TYPE_LATEST, generate_latest
 
 from app.models import Task, TaskInput
 from app.storage import TaskLimitReachedError, TaskNotFoundError, TaskStore
@@ -101,3 +102,10 @@ def health(request: Request, store: Store) -> dict:
         "tasks_stored": store.count(),
         "max_tasks": store.max_tasks,
     }
+
+
+@operations_router.get("/metrics", response_class=Response)
+def metrics(request: Request) -> Response:
+    """Expose all metrics in the Prometheus text format for scraping."""
+    registry = request.app.state.metrics.registry
+    return Response(content=generate_latest(registry), media_type=CONTENT_TYPE_LATEST)

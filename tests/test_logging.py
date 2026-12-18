@@ -50,7 +50,7 @@ def test_every_request_gets_an_info_request_log(caplog, client):
     [entry] = find(app_logs(caplog), "Request completed")
     assert entry["level"] == "INFO"
     assert entry["method"] == "POST"
-    assert entry["path"] == "/tasks"
+    assert entry["route"] == "/tasks"
     assert entry["status_code"] == 201
     assert entry["duration_ms"] >= 0
 
@@ -101,7 +101,7 @@ def test_unexpected_error_is_logged_at_error_with_traceback(caplog, make_client,
 
     [entry] = find(app_logs(caplog), "Unhandled error while processing request")
     assert entry["level"] == "ERROR"
-    assert entry["path"] == "/tasks"
+    assert entry["route"] == "/tasks"
     assert "RuntimeError: simulated storage failure" in entry["exception"]
 
 
@@ -190,3 +190,26 @@ def test_user_input_is_not_written_to_logs(caplog, client):
 
     assert caplog.records, "expected some log records"
     assert SENSITIVE_VALUE not in all_output
+
+
+def test_raw_url_paths_are_not_written_to_logs(caplog, client):
+    # Text typed into the URL is user input, just like a request body.
+    client.get(f"/{SENSITIVE_VALUE}")  # unknown route -> 404
+    client.put(f"/tasks/{SENSITIVE_VALUE}", json={"title": "x"})  # invalid id -> 422
+    client.delete("/tasks/12345")  # valid id, missing task -> 404
+
+    logs = app_logs(caplog)
+    all_output = "\n".join(json.dumps(entry) for entry in logs)
+    assert SENSITIVE_VALUE not in all_output
+    # Request logs identify the endpoint by its route template instead.
+    routes = {entry["route"] for entry in find(logs, "Request completed")}
+    assert routes == {"unmatched", "/tasks/{task_id}"}
+
+
+def test_unknown_field_names_are_not_written_to_logs(caplog, client):
+    # The *name* of an unknown field is chosen by the client, so it is user input too.
+    client.post("/tasks", json={"title": "ok", SENSITIVE_VALUE: 1})
+
+    [entry] = find(app_logs(caplog), "Request validation failed")
+    assert SENSITIVE_VALUE not in json.dumps(entry)
+    assert entry["errors"] == [{"loc": ["body", "<unknown>"], "type": "extra_forbidden"}]

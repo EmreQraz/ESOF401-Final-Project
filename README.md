@@ -1,7 +1,10 @@
 # Task Management API ESOF401-Final-Project (From Code to Production)
 Course: ESOF401 — Software Deployment and Maintenance (2026–27)
+
 Instructor: Volkan Abur, PhD, PMP
+
 Student: Yunus Emre Kiraz (20222022405)
+
 
 A small REST API for managing tasks, built to demonstrate how an application is
 packaged, deployed and observed with widely used free tools.
